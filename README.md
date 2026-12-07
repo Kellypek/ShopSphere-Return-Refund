@@ -26,6 +26,72 @@ A Flask-based web application for managing customer return requests and refund o
 - **Testing:** Pytest
 - **CI/CD:** GitHub Actions
 
+## Project Structure
+
+```text
+ShopSphere-Return-Refund/
+│
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
+│
+├── instance/
+│   ├── shopsphere.db
+│   └── return_uploads/
+│
+├── models/
+│   └── user.py
+│
+├── routes/
+│   ├── auth.py
+│   ├── customer.py
+│   ├── admin.py
+│   └── decorators.py
+│
+├── services/
+│
+├── static/
+│   ├── css/
+│   └── js/
+│
+├── templates/
+│   ├── admin/
+│   ├── auth/
+│   ├── customer/
+│   └── base.html
+│
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py
+│   ├── test_auth.py
+│   ├── test_customer.py
+│   └── test_admin.py
+│
+├── .gitignore
+├── app.py
+├── config.py
+├── database.py
+├── requirements.txt
+└── README.md
+```
+
+**Folder Description**
+
+| Folder / File | Description |
+|---|---|
+| `.github/workflows/` | GitHub Actions CI/CD configuration |
+| `instance/` | SQLite database and uploaded attachments (local runtime data) |
+| `models/` | Database models |
+| `routes/` | Authentication, customer and admin routes |
+| `services/` | Application service logic |
+| `static/` | CSS and JavaScript files |
+| `templates/` | HTML templates |
+| `tests/` | Automated test cases |
+| `app.py` | Main Flask application |
+| `config.py` | Application configuration |
+| `database.py` | Database connection and initialization |
+| `requirements.txt` | Python dependencies |
+
 ## Installation
 
 **1. Clone the repository**
