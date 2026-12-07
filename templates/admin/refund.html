@@ -1,0 +1,349 @@
+
+{% extends "base.html" %}
+
+{% block title %}Refund Management | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/refund.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    {% include "admin/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <div class="refund-page-header">
+            <div>
+                <p class="admin-eyebrow">ADMINISTRATION</p>
+                <h1>Refund</h1>
+                <p>Create and manage customer refunds.</p>
+            </div>
+            <div class="admin-header-badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" class="lucide lucide-shield-check"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                Administrator
+            </div>
+        </div>
+
+        <!-- Refund Summary -->
+        <section class="refund-summary">
+
+            <div class="refund-summary-card">
+                <div class="refund-summary-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <div>
+                    <p>Total Refunds</p>
+                    <h2>{{ refunds|length }}</h2>
+                </div>
+            </div>
+
+            <div class="refund-summary-card">
+                <div class="refund-summary-icon refund-pending-icon">
+                    <i data-lucide="clock"></i>
+                </div>
+                <div>
+                    <p>Pending</p>
+                    <h2>{{ refunds|selectattr("status", "equalto", "pending")|list|length }}</h2>
+                </div>
+            </div>
+
+            <div class="refund-summary-card">
+                <div class="refund-summary-icon refund-processing-icon">
+                    <i data-lucide="refresh-cw"></i>
+                </div>
+                <div>
+                    <p>Processing</p>
+                    <h2>{{ refunds|selectattr("status", "equalto", "processing")|list|length }}</h2>
+                </div>
+            </div>
+
+            <div class="refund-summary-card">
+                <div class="refund-summary-icon refund-completed-icon">
+                    <i data-lucide="check-circle"></i>
+                </div>
+                <div>
+                    <p>Completed</p>
+                    <h2>{{ refunds|selectattr("status", "equalto", "completed")|list|length }}</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Create Refund -->
+        <section class="refund-management-section">
+
+            <div class="refund-section-heading">
+                <div>
+                    <h2>Create Refund</h2>
+                    <p>Approved return requests eligible for a refund.</p>
+                </div>
+            </div>
+
+            {% if eligible_returns %}
+
+                <div class="eligible-return-list">
+
+                    {% for item in eligible_returns %}
+
+                    <div class="eligible-return-card">
+
+                        <div class="eligible-return-info">
+                            <span class="eligible-order-number">
+                                {{ item.order_number }}
+                            </span>
+
+                            <h3>Return Request #{{ item.id }}</h3>
+
+                            <p>
+                                <i data-lucide="user"></i>
+                                {{ item.customer_name }}
+                            </p>
+
+                            <small>
+                                Reason: {{ item.reason|replace("_", " ")|title }}
+                            </small>
+                        </div>
+
+                        <form method="POST"
+                              action="{{ url_for('admin_refund') }}"
+                              class="create-refund-form">
+
+                            <input type="hidden" name="action" value="create">
+
+                            <input type="hidden"
+                                   name="return_request_id"
+                                   value="{{ item.id }}">
+
+                            <div class="refund-form-fields">
+
+                                <div class="refund-input-group">
+                                    <label for="amount-{{ item.id }}">
+                                        Refund Amount (RM)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="amount-{{ item.id }}"
+                                        name="amount"
+                                        min="0.01"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        required>
+                                </div>
+
+                                <div class="refund-input-group">
+                                    <label for="reference-{{ item.id }}">
+                                        Reference Number
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="reference-{{ item.id }}"
+                                        name="reference_number"
+                                        placeholder="Optional">
+                                </div>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="create-refund-button"
+                                    onclick="return confirm('Create a refund for this return request?')">
+                                <i data-lucide="plus"></i>
+                                Create Refund
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="refund-empty-state">
+                    <i data-lucide="check-circle"></i>
+                    <h3>No Eligible Return Requests</h3>
+                    <p>Approved return requests without a refund will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Refund Records -->
+        <section class="refund-management-section refund-records-section">
+
+            <div class="refund-section-heading">
+                <div>
+                    <h2>Refund Records</h2>
+                    <p>Track and update existing customer refunds.</p>
+                </div>
+
+                <div class="refund-filter">
+                    <select id="refundStatusFilter">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if refunds %}
+
+                <div class="refund-table-wrapper">
+
+                    <table class="refund-table">
+
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Customer</th>
+                                <th>Order</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Processed On</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for refund in refunds %}
+
+                            <tr data-status="{{ refund.status|lower }}">
+
+                                <td>
+                                    <strong>
+                                        {{ refund.reference_number or "Not assigned" }}
+                                    </strong>
+                                    <small>
+                                        Refund #{{ refund.id }}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    <strong>{{ refund.customer_name }}</strong>
+                                    <small>{{ refund.customer_email }}</small>
+                                </td>
+
+                                <td>
+                                    {{ refund.order_number }}
+                                </td>
+
+                                <td class="refund-amount">
+                                    RM {{ "%.2f"|format(refund.amount) }}
+                                </td>
+
+                                <td>
+                                    <span class="refund-status status-{{ refund.status|lower }}">
+                                        {{ refund.status|title }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ refund.processed_at[:10] if refund.processed_at else "—" }}
+                                </td>
+
+                                <td>
+
+                                    <form method="POST"
+                                          action="{{ url_for('admin_refund') }}"
+                                          class="refund-status-form">
+
+                                        <input type="hidden"
+                                               name="action"
+                                               value="update_status">
+
+                                        <input type="hidden"
+                                               name="refund_id"
+                                               value="{{ refund.id }}">
+
+                                        <select name="status" required>
+                                            <option value="pending"
+                                                {% if refund.status == "pending" %}selected{% endif %}>
+                                                Pending
+                                            </option>
+
+                                            <option value="processing"
+                                                {% if refund.status == "processing" %}selected{% endif %}>
+                                                Processing
+                                            </option>
+
+                                            <option value="completed"
+                                                {% if refund.status == "completed" %}selected{% endif %}>
+                                                Completed
+                                            </option>
+                                        </select>
+
+                                        <button type="submit"
+                                                title="Update refund status">
+                                            <i data-lucide="save"></i>
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="refund-empty-state">
+                    <i data-lucide="wallet"></i>
+                    <h3>No Refund Records Yet</h3>
+                    <p>Created refunds will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusFilter = document.getElementById("refundStatusFilter");
+    const refundRows = document.querySelectorAll(".refund-table tbody tr");
+
+    if (!statusFilter) return;
+
+    statusFilter.addEventListener("change", function () {
+
+        const selectedStatus = this.value;
+
+        refundRows.forEach(function (row) {
+
+            const rowStatus = row.dataset.status;
+
+            row.style.display =
+                selectedStatus === "all" || rowStatus === selectedStatus
+                    ? ""
+                    : "none";
+
+        });
+
+    });
+
+});
+</script>
+{% endblock %}

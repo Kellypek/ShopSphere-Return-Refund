@@ -1,3 +1,4 @@
+
 # Python Virtual Environment
 .venv/
 venv/
@@ -7,11 +8,22 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Environment Variables
+# Environment Variables and Secrets
 .env
+.env.*
+!.env.example
 
-# Database
+# Database and Instance Files
 *.db
+instance/
+
+# Uploaded Files
+uploads/
+return_uploads/
 
 # VS Code
 .vscode/
+
+# Generated Files
+*.log
+*.zip

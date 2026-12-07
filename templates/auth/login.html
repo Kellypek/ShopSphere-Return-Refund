@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sign In | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+
+    <section class="illustration-panel">
+        <div class="floating-shape shape-one">✦</div>
+        <div class="floating-shape shape-two">♡</div>
+        <div class="floating-shape shape-three">✧</div>
+
+        <div class="illustration-content">
+            <span class="eyebrow">WELCOME TO SHOPSPHERE</span>
+            <h1>Shopping made<br>simple & happy!</h1>
+            <p>Your orders, returns and refunds — all in one friendly place.</p>
+
+            <div class="mascot">
+                <div class="mascot-sparkle sparkle-left">✦</div>
+                <div class="mascot-sparkle sparkle-right">✧</div>
+                <div class="box-mascot">
+                    <div class="box-tape"></div>
+                    <div class="mascot-eyes">
+                        <span></span><span></span>
+                    </div>
+                    <div class="mascot-cheeks">
+                        <span></span><span></span>
+                    </div>
+                    <div class="mascot-mouth"></div>
+                </div>
+                <div class="mascot-shadow"></div>
+            </div>
+
+            <div class="illustration-caption">
+                <span>♡</span> We're happy to have you here!
+            </div>
+        </div>
+    </section>
+
+    <section class="form-panel">
+        <div class="auth-card">
+            <div class="mobile-mascot">📦</div>
+
+            <span class="form-label">YOUR ACCOUNT</span>
+            <h2>Welcome back!</h2>
+            <p class="form-description">
+                Sign in to continue your ShopSphere journey.
+            </p>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        value="{{ request.form.get('email', '') }}"
+                        required
+                        autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Sign In <span>→</span>
+                </button>
+            </form>
+
+            {% include "_google_button.html" %}
+            <div class="auth-switch">
+                New to ShopSphere?
+                <a href="{{ url_for('auth.register') }}">Create an account</a>
+            </div>
+
+            <div class="security-note">
+                <span>🔒</span> Your account is safe with us.
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

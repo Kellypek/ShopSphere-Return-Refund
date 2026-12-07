@@ -1,0 +1,25 @@
+
+<div
+    class="google-login-section"
+    id="googleLoginContainer"
+    data-client-id="{{ google_client_id }}"
+    data-login-url="{{ url_for('auth.google_login') }}"
+>
+    <div class="google-divider">
+        <span>OR CONTINUE WITH</span>
+    </div>
+
+    <div id="googleSignInButton"></div>
+    <p id="googleLoginMessage" class="google-message"></p>
+</div>
+
+<script
+    src="https://accounts.google.com/gsi/client"
+    async
+    defer>
+</script>
+
+<script
+    src="{{ url_for('static', filename='js/google-auth.js') }}"
+    defer>
+</script>

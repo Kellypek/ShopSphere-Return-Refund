@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopSphere{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block extra_css %}{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+          rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-icon">📦</span>
+            <span>Shop<span class="brand-highlight">Sphere</span></span>
+        </a>
+        <span class="nav-tagline">A happier way to shop</span>
+    </nav>
+
+    <main class="page-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-branches">
+            <!-- Johor HQ -->
+            <div class="branch">
+                <h3>Johor HQ</h3>
+                <p>
+                    <span class="footer-icon">📍</span>
+                    Johor Bahru, Johor, Malaysia
+                </p>
+                <p>
+                    <span class="footer-icon">☎</span>
+                    +60 7-123 4567
+                </p>
+                <p>
+                    <span class="footer-icon">✉</span>
+                    johor@shopsphere.com
+                </p>
+            </div>
+
+            <!-- Melaka Branch -->
+            <div class="branch">
+                <h3>Melaka Branch</h3>
+                <p>
+                    <span class="footer-icon">📍</span>
+                    Melaka City, Melaka, Malaysia
+                </p>
+                <p>
+                    <span class="footer-icon">☎</span>
+                    +60 6-123 4567
+                </p>
+                <p>
+                    <span class="footer-icon">✉</span>
+                    melaka@shopsphere.com
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 ShopSphere. All rights reserved.</p>
+            <p>Made with <span class="footer-heart">♥</span> for happier shopping.</p>
+        </div>
+    </footer>
+
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>
+
+{% block extra_js %}{% endblock %}

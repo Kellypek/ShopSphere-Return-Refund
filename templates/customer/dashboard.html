@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Customer Dashboard | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    {% include "customer/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Dashboard Header -->
+        <header class="dashboard-header">
+            <div>
+                <p class="welcome-label">CUSTOMER OVERVIEW</p>
+                <h1>
+                    Welcome back, {{ current_user.name }}!
+                </h1>
+                <p class="header-description">
+                    Here's what's happening with your ShopSphere account.
+                </p>
+            </div>
+            <div class="header-avatar">
+                {{ current_user.name[0]|upper }}
+            </div>
+        </header>
+
+        <!-- Welcome Banner -->
+        <section class="welcome-banner">
+            <div>
+                <span class="banner-label">YOUR FEMININE CARE SPACE</span>
+                <h2>Feel comfortable, every day.</h2>
+                <p>
+                    Explore your feminine care essentials and manage
+                    your orders, returns and refunds all in one place.
+                </p>
+            </div>
+            <div class="banner-illustration">
+                <i data-lucide="shopping-basket"></i>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+            <!-- Total Orders -->
+            <div class="stat-card">
+                <div class="stat-icon mint-icon">
+                    <i data-lucide="shopping-bag"></i>
+                </div>
+                <p>Total Orders</p>
+                <h2>{{ total_orders }}</h2>
+                <small>Your purchase history</small>
+            </div>
+            <!-- Return Requests -->
+            <div class="stat-card">
+                <div class="stat-icon coral-icon">
+                    <i data-lucide="package"></i>
+                </div>
+                <p>Return Requests</p>
+                <h2>{{ total_returns }}</h2>
+                <small>Your submitted requests</small>
+            </div>
+            <!-- Pending Requests -->
+            <div class="stat-card">
+                <div class="stat-icon yellow-icon">
+                    <i data-lucide="clock-3"></i>
+                </div>
+                <p>Pending Requests</p>
+                <h2>{{ pending_returns }}</h2>
+                <small>Awaiting review</small>
+            </div>
+            <!-- Total Refunds -->
+            <div class="stat-card">
+                <div class="stat-icon purple-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <p>Total Refunds</p>
+                <h2>
+                    RM {{ "%.2f"|format(total_refunds) }}
+                </h2>
+                <small>Your completed refunds</small>
+            </div>
+        </section>
+
+        <!-- Recent Orders -->
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Orders</h2>
+                    <p>
+                        Keep track of your latest purchases.
+                    </p>
+                </div>
+                <a href="{{ url_for('customer_order') }}" class="view-all-link">
+                    View All
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+            {% if recent_orders %}
+                <div class="recent-orders-list">
+                    {% for order in recent_orders %}
+                        <div class="recent-order-item">
+                            <div class="order-icon">
+                                <i data-lucide="package"></i>
+                            </div>
+                            <div class="order-info">
+                                <strong>
+                                    {{ order.order_number }}
+                                </strong>
+                                <small>
+                                    {{ order.order_date }}
+                                </small>
+                            </div>
+                            <div class="order-amount">
+                                RM {{ "%.2f"|format(order.total_amount) }}
+                            </div>
+                            <span class="order-status">
+                                {{ order.status|title }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-orders">
+                    <div class="empty-icon">
+                        <i data-lucide="shopping-cart"></i>
+                    </div>
+                    <h3>No orders yet</h3>
+                    <p>
+                        Your orders will appear here once you make
+                        your first purchase.
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>
+                        What would you like to do today?
+                    </p>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <!-- View Orders -->
+                <div class="action-card">
+                    <i data-lucide="shopping-bag"></i>
+                    <div>
+                        <h3>View My Orders</h3>
+                        <p>
+                            Check your order history.
+                        </p>
+                    </div>
+                </div>
+                <!-- Request Return -->
+                <div class="action-card">
+                    <i data-lucide="package-plus"></i>
+                    <div>
+                        <h3>Request a Return</h3>
+                        <p>
+                            Start a return request.
+                        </p>
+                    </div>
+                </div>
+                <!-- Track Refund -->
+                <div class="action-card">
+                    <i data-lucide="wallet"></i>
+                    <div>
+                        <h3>Track My Refund</h3>
+                        <p>
+                            Check your refund progress.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,476 @@
+
+.order-banner {
+    background: linear-gradient(120deg, #eee9ff, #f8f4ff);
+    border-radius: 18px;
+    padding: 30px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.order-banner span {
+    color: #8061c9;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.order-banner h2 {
+    color: #30234d;
+    font-size: 25px;
+    margin: 10px 0;
+}
+
+.order-banner p {
+    color: #777087;
+    font-size: 14px;
+    margin: 0;
+}
+
+.order-banner-icon {
+    width: 75px;
+    height: 75px;
+    border-radius: 22px;
+    background: #fff;
+    color: #8867d5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-banner-icon i {
+    width: 35px;
+    height: 35px;
+}
+
+.order-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.order-stat-card {
+    background: #fff;
+    border: 1px solid #eeeaf3;
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.order-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-stat-icon.purple {
+    background: #f0eaff;
+    color: #8867d5;
+}
+
+.order-stat-icon.orange {
+    background: #fff1e6;
+    color: #e69a52;
+}
+
+.order-stat-icon.green {
+    background: #e8f7ed;
+    color: #55a875;
+}
+
+.order-stat-card p {
+    color: #858092;
+    font-size: 13px;
+    margin: 0 0 5px;
+}
+
+.order-stat-card h3 {
+    color: #302b3d;
+    font-size: 24px;
+    margin: 0;
+}
+
+.order-create-section,
+.order-list-section {
+    background: #fff;
+    border: 1px solid #eeeaf3;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.order-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.order-section-heading h2 {
+    color: #302b3d;
+    font-size: 19px;
+    margin: 0 0 6px;
+}
+
+.order-section-heading p {
+    color: #858092;
+    font-size: 13px;
+    margin: 0;
+}
+
+.order-form-group {
+    margin-bottom: 20px;
+}
+
+.order-form-group label,
+.order-status-form label {
+    display: block;
+    color: #514b5e;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.order-form-group select,
+.order-form-group input,
+.order-status-form select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #e8e3ef;
+    border-radius: 9px;
+    padding: 12px;
+    background: #fff;
+    color: #514b5e;
+    font-size: 13px;
+    outline: none;
+}
+
+.order-form-group select:focus,
+.order-form-group input:focus,
+.order-status-form select:focus {
+    border-color: #9a80dc;
+}
+
+.order-product-row {
+    display: grid;
+    grid-template-columns: 1fr 120px 42px;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.remove-product {
+    border: none;
+    border-radius: 9px;
+    background: #fff0f0;
+    color: #d66c6c;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.remove-product:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.add-product-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #f2edff;
+    color: #8061c9;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.create-order-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #8061c9;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.create-order-button:hover {
+    background: #6e50b7;
+}
+
+.order-count {
+    background: #f1edfb;
+    color: #8061c9;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.order-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.order-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #faf9fc;
+    border: 1px solid #eae6f0;
+    border-radius: 10px;
+    padding: 0 14px;
+}
+
+.order-search i {
+    color: #938ca2;
+    width: 18px;
+}
+
+.order-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 13px 0;
+    font-size: 13px;
+}
+
+.order-toolbar select {
+    border: 1px solid #eae6f0;
+    border-radius: 10px;
+    background: #fff;
+    padding: 0 12px;
+    color: #514b5e;
+    font-size: 13px;
+}
+
+.order-record {
+    border: 1px solid #eeeaf3;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.order-record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #f0edf4;
+}
+
+.order-label {
+    color: #938ca2;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.order-record-header h3 {
+    color: #302b3d;
+    font-size: 16px;
+    margin: 6px 0;
+}
+
+.order-record-header p {
+    color: #858092;
+    font-size: 12px;
+    margin: 0;
+}
+
+.order-status {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff5df;
+    color: #c18a32;
+}
+
+.status-processing {
+    background: #eaf2ff;
+    color: #5685c8;
+}
+
+.status-completed {
+    background: #e8f7ed;
+    color: #4c9b69;
+}
+
+.status-cancelled {
+    background: #fff0f0;
+    color: #cf6868;
+}
+
+.order-record-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    padding: 17px 0;
+}
+
+.order-record-details span {
+    display: block;
+    color: #938ca2;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.order-record-details strong {
+    color: #302b3d;
+    font-size: 13px;
+}
+
+.order-item-list {
+    background: #faf9fc;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.order-item-list h4 {
+    color: #514b5e;
+    font-size: 12px;
+    margin: 0 0 12px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #777087;
+    font-size: 12px;
+    padding: 7px 0;
+}
+
+.order-item + .order-item {
+    border-top: 1px solid #eeeaf3;
+}
+
+.order-status-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.order-status-form label {
+    margin: 0;
+    align-self: center;
+}
+
+.order-status-form select {
+    width: auto;
+    min-width: 140px;
+}
+
+.order-status-form button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #8061c9;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.order-empty {
+    text-align: center;
+    padding: 35px;
+    color: #9993a5;
+}
+
+.order-empty i {
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 10px;
+}
+
+.order-empty strong {
+    display: block;
+    color: #514b5e;
+    margin-bottom: 5px;
+}
+
+.order-empty p {
+    font-size: 12px;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .order-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .order-banner {
+        padding: 22px;
+    }
+
+    .order-banner-icon {
+        display: none;
+    }
+
+    .order-create-section,
+    .order-list-section {
+        padding: 16px;
+    }
+
+    .order-product-row {
+        grid-template-columns: 1fr 85px 38px;
+        gap: 7px;
+    }
+
+    .order-toolbar {
+        flex-direction: column;
+    }
+
+    .order-toolbar select {
+        padding: 12px;
+    }
+
+    .order-status-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .order-status-form label {
+        align-self: flex-start;
+    }
+
+    .order-status-form select {
+        width: 100%;
+    }
+
+    .order-status-form button {
+        justify-content: center;
+    }
+}

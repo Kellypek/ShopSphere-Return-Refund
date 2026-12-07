@@ -1,0 +1,371 @@
+
+{% extends "base.html" %}
+
+{% block title %}Return Requests | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/order.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/return_request.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    {% include "customer/sidebar.html" %}
+
+    <main class="dashboard-main">
+
+        <!-- Page Header -->
+        <header class="dashboard-header">
+            <div>
+                <p class="welcome-label">CUSTOMER SUPPORT</p>
+                <h1>Return Requests</h1>
+                <p class="header-description">
+                    Submit a return request and let us help resolve your issue.
+                </p>
+            </div>
+
+            <div class="header-avatar">
+                {{ current_user.name[0]|upper }}
+            </div>
+        </header>
+
+        <!-- Banner -->
+        <section class="return-banner">
+            <div>
+                <span class="banner-label">WE'RE HERE TO HELP</span>
+                <h2>Something not quite right?</h2>
+                <p>
+                    Tell us what happened and provide supporting photos
+                    or documents so our team can review your request.
+                </p>
+            </div>
+
+            <div class="return-banner-icon">
+                <i data-lucide="package-open"></i>
+            </div>
+        </section>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="return-alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Policy -->
+        <section class="refund-policy-section">
+
+            <button type="button"
+                    class="refund-policy-toggle"
+                    id="refundPolicyToggle"
+                    aria-expanded="false"
+                    aria-controls="refundPolicyContent">
+
+                <div class="refund-policy-header">
+                    <div class="refund-policy-icon">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+
+                    <div>
+                        <h2>Return & Refund Policy</h2>
+                        <p>Learn about return eligibility, submission requirements and approval conditions.</p>
+                    </div>
+                </div>
+
+                <i data-lucide="chevron-down"
+                class="refund-policy-arrow"></i>
+
+            </button>
+
+            <div class="refund-policy-content" id="refundPolicyContent" hidden>
+
+                <div class="refund-policy-item">
+                    <div class="policy-number">01</div>
+                    <div>
+                        <h3>Return Eligibility</h3>
+                        <ul>
+                            <li>Damaged or defective products may be eligible for a return.</li>
+                            <li>Wrong items or incorrect quantities received may qualify for a return request.</li>
+                            <li>Opened or used hygiene products may not be eligible for return, subject to applicable consumer protection laws.</li>
+                            <li>Unopened products may be considered according to the applicable return conditions.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="refund-policy-item">
+                    <div class="policy-number">02</div>
+                    <div>
+                        <h3>Return Request Requirements</h3>
+                        <ul>
+                            <li>Select the correct completed order when submitting your request.</li>
+                            <li>Choose the reason that best describes the issue with your product.</li>
+                            <li>Provide a clear description of the problem to help our team understand your situation.</li>
+                            <li>Upload supporting photos or documents when reporting damaged, defective or incorrect products.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="refund-policy-item">
+                    <div class="policy-number">03</div>
+                    <div>
+                        <h3>Return Review & Approval</h3>
+                        <ul>
+                            <li>All newly submitted return requests will have a Pending status.</li>
+                            <li>Our administration team will review the order details, return reason and supporting evidence.</li>
+                            <li>Additional information may be requested if necessary.</li>
+                            <li>Each request is evaluated individually and may be approved or rejected.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="refund-policy-item">
+                    <div class="policy-number">04</div>
+                    <div>
+                        <h3>Refund Information</h3>
+                        <ul>
+                            <li>Submitting a return request does not guarantee a refund.</li>
+                            <li>Refund eligibility is determined after the return request has been reviewed and approved.</li>
+                            <li>The approved refund amount is determined by the administration team.</li>
+                            <li>Customers can track their refund records and progress through the Refund Status page.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="refund-policy-note">
+                    <i data-lucide="info"></i>
+                    <p>
+                        Please review the return guidelines carefully before submitting
+                        your request. All return requests are subject to review and
+                        approval by the ShopSphere administration team.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Return Request Form -->
+        <section class="return-form-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Submit a Return Request</h2>
+                    <p>
+                        Complete the information below to get started.
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('customer_return_request') }}"
+                  enctype="multipart/form-data"
+                  class="return-form">
+
+                <!-- Order Selection -->
+                <div class="form-group">
+                    <label for="order_id">
+                        Select Order <span>*</span>
+                    </label>
+
+                    <select id="order_id" name="order_id" required>
+                        <option value="">Choose an order</option>
+
+                        {% for order in orders %}
+                            <option value="{{ order.id }}">
+                                {{ order.order_number }} —
+                                {{ order.order_date }} —
+                                RM {{ "%.2f"|format(order.total_amount) }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    {% if not orders %}
+                        <small class="form-hint">
+                            You currently have no completed orders eligible
+                            for a return request.
+                        </small>
+                    {% endif %}
+                </div>
+
+                <!-- Return Reason -->
+                <div class="form-group">
+                    <label for="reason">
+                        Reason for Return <span>*</span>
+                    </label>
+
+                    <select id="reason" name="reason" required>
+                        <option value="">Select a reason</option>
+                        <option value="Damaged Product">Damaged Product</option>
+                        <option value="Wrong Item Received">Wrong Item Received</option>
+                        <option value="Incorrect Quantity">Incorrect Quantity</option>
+                        <option value="Defective Product">Defective Product</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label for="description">
+                        Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="5"
+                        maxlength="1000"
+                        placeholder="Please explain the issue with your order..."
+                    ></textarea>
+
+                    <small class="form-hint">
+                        Provide as much detail as possible to help us
+                        review your request.
+                    </small>
+                </div>
+
+                <!-- File Upload -->
+                <div class="form-group">
+                    <label>
+                        Supporting Evidence
+                    </label>
+
+                    <div class="upload-area" id="uploadArea">
+
+                        <input
+                            type="file"
+                            id="attachments"
+                            name="attachments"
+                            accept=".jpg,.jpeg,.png,.webp,.pdf"
+                            multiple
+                            hidden
+                        >
+
+                        <div class="upload-icon">
+                            <i data-lucide="cloud-upload"></i>
+                        </div>
+
+                        <h3>Upload photos or documents</h3>
+
+                        <p>
+                            Drag and drop your files here or
+                            <button type="button" id="browseFiles">
+                                browse files
+                            </button>
+                        </p>
+
+                        <small>
+                            JPG, JPEG, PNG, WEBP or PDF
+                            · Maximum 3 files · 5 MB per file
+                        </small>
+
+                    </div>
+
+                    <div id="selectedFiles" class="selected-files"></div>
+                </div>
+
+                <!-- Submit -->
+                <div class="form-actions">
+                    <button type="reset" class="reset-btn">
+                        Clear Form
+                    </button>
+
+                    <button type="submit" class="submit-return-btn"
+                            {% if not orders %}disabled{% endif %}>
+                        <i data-lucide="send"></i>
+                        Submit Request
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Return History -->
+        <section class="return-history-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Return History</h2>
+                    <p>
+                        Track the progress of your submitted requests.
+                    </p>
+                </div>
+
+                <span class="history-count">
+                    {{ return_requests|length }} requests
+                </span>
+            </div>
+
+            {% if return_requests %}
+
+                <div class="return-history-list">
+
+                    {% for item in return_requests %}
+
+                        <article class="return-history-card">
+
+                            <div class="history-card-top">
+                                <div>
+                                    <small>ORDER NUMBER</small>
+                                    <h3>{{ item.order_number }}</h3>
+                                </div>
+
+                                <span class="return-status status-{{ item.status|lower|replace(' ', '-') }}">
+                                    {{ item.status|title }}
+                                </span>
+                            </div>
+
+                            <div class="history-card-details">
+                                <div>
+                                    <small>Return Reason</small>
+                                    <strong>{{ item.reason }}</strong>
+                                </div>
+
+                                <div>
+                                    <small>Submitted On</small>
+                                    <strong>{{ item.requested_at }}</strong>
+                                </div>
+                            </div>
+
+                            {% if item.description %}
+                                <p class="history-description">
+                                    {{ item.description }}
+                                </p>
+                            {% endif %}
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-orders">
+                    <div class="empty-icon">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+
+                    <h3>No return requests yet</h3>
+
+                    <p>
+                        Your submitted return requests will appear here.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/return_request.js') }}"></script>
+{% endblock %}

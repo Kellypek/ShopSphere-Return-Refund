@@ -1,0 +1,245 @@
+
+/* ========================================
+   SHOPSPHERE - GLOBAL STYLES
+======================================== */
+:root {
+    --mint: #A8DED2;
+    --mint-dark: #70BFAF;
+    --cream: #FFF8EC;
+    --coral: #FF9278;
+    --navy: #263747;
+    --text: #52616D;
+    --white: #FFFFFF;
+    --border: #E8ECE9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========================================
+   NAVIGATION
+======================================== */
+.navbar {
+    height: 76px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--white);
+    border-bottom: 1px solid #F0F0EA;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--navy);
+    font-size: 24px;
+    font-weight: 900;
+}
+
+.brand-icon {
+    font-size: 27px;
+}
+
+.brand-highlight {
+    color: var(--mint-dark);
+}
+
+.nav-tagline {
+    color: #8A969B;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ========================================
+   MAIN PAGE
+======================================== */
+.page-container {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========================================
+   FLASH MESSAGES
+======================================== */
+.flash-container {
+    width: min(1100px, 90%);
+    margin: 20px auto 0;
+}
+
+.flash-message {
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    animation: flashFadeOut 0.5s ease 3s forwards;
+}
+
+.flash-danger {
+    background: #FFE8E4;
+    color: #B84C3D;
+}
+
+.flash-success {
+    background: #DDF5E9;
+    color: #267653;
+}
+
+@keyframes flashFadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+        max-height: 100px;
+        margin-bottom: 10px;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-8px);
+        max-height: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        border-width: 0;
+        overflow: hidden;
+    }
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+.footer {
+    padding: 22px;
+    text-align: center;
+    color: #A2AAA8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.footer a {
+    display: inline-block;
+    margin: 6px 0 12px;
+    color: #55A997;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+/* Main Site Footer */
+.site-footer {
+    width: 100%;
+    padding: 30px 8% 18px;
+    background: #FFFFFF;
+    border-top: 1px solid #E8ECE9;
+    color: var(--navy);
+}
+
+.footer-branches {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+}
+
+.branch h3 {
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--navy);
+}
+
+.branch p {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: #71808A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.footer-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #EFF8F5;
+    color: var(--mint-dark);
+    font-size: 14px;
+}
+
+.footer-bottom {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 18px;
+    border-top: 1px solid #E8ECE9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.footer-bottom p {
+    margin: 0;
+    color: #89949C;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.footer-heart {
+    color: var(--coral);
+}
+
+@media (max-width: 600px) {
+    .footer-branches {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+/* ========================================
+   NAVBAR RESPONSIVE
+======================================== */
+@media (max-width: 650px) {
+    .navbar {
+        height: 65px;
+        padding: 0 5%;
+    }
+
+    .brand {
+        font-size: 21px;
+    }
+
+    .nav-tagline {
+        display: none;
+    }
+}

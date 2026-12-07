@@ -1,0 +1,341 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/order.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-layout">
+
+    {% include "admin/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <!-- Page Header -->
+        <header class="admin-header">
+            <div>
+                <p class="admin-eyebrow">ADMINISTRATION</p>
+                <h1>Order</h1>
+                <p class="admin-subtitle">
+                    Manage customer order records and order status.
+                </p>
+            </div>
+
+            <div class="admin-header-badge">
+                <i data-lucide="shield-check"></i>
+                Administrator
+            </div>
+        </header>
+
+        <!-- Banner -->
+        <section class="order-banner">
+            <div>
+                <span>ORDER MANAGEMENT</span>
+                <h2>Manage Customer Orders</h2>
+                <p>
+                    Create order records and keep track of customer purchases.
+                </p>
+            </div>
+            <div class="order-banner-icon">
+                <i data-lucide="clipboard-list"></i>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="order-stats">
+            <div class="order-stat-card">
+                <div class="order-stat-icon purple">
+                    <i data-lucide="shopping-bag"></i>
+                </div>
+                <div>
+                    <p>Total Orders</p>
+                    <h3>{{ orders|length }}</h3>
+                </div>
+            </div>
+
+            <div class="order-stat-card">
+                <div class="order-stat-icon orange">
+                    <i data-lucide="clock"></i>
+                </div>
+                <div>
+                    <p>Pending Orders</p>
+                    <h3>{{ orders|selectattr("order.status", "equalto", "pending")|list|length }}</h3>
+                </div>
+            </div>
+
+            <div class="order-stat-card">
+                <div class="order-stat-icon green">
+                    <i data-lucide="check-circle"></i>
+                </div>
+                <div>
+                    <p>Completed Orders</p>
+                    <h3>{{ orders|selectattr("order.status", "equalto", "completed")|list|length }}</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Create Order -->
+        <section class="order-create-section">
+
+            <div class="order-section-heading">
+                <div>
+                    <h2>Create Order</h2>
+                    <p>Create a new order record for an existing customer.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="order-create-form">
+
+                <input type="hidden" name="action" value="create">
+
+                <div class="order-form-group">
+                    <label for="customer_id">Select Customer</label>
+                    <select name="customer_id" id="customer_id" required>
+                        <option value="">Choose a customer</option>
+                        {% for customer in customers %}
+                            <option value="{{ customer.id }}">
+                                {{ customer.name }} ({{ customer.email }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="order-form-group">
+                    <label>Order Items</label>
+
+                    <div id="orderItemsContainer">
+
+                        <div class="order-product-row">
+                            <select name="product_id[]" required>
+                                <option value="">Select product</option>
+                                {% for product in products %}
+                                    <option value="{{ product.id }}">
+                                        {{ product.product_name }} - RM {{ "%.2f"|format(product.price) }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <input
+                                type="number"
+                                name="quantity[]"
+                                min="1"
+                                value="1"
+                                placeholder="Quantity"
+                                required
+                            >
+
+                            <button type="button"
+                                    class="remove-product"
+                                    disabled>
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="addOrderProduct" class="add-product-button">
+                        <i data-lucide="plus"></i>
+                        Add Another Product
+                    </button>
+                </div>
+
+                <button type="submit" class="create-order-button">
+                    <i data-lucide="plus-circle"></i>
+                    Create Order
+                </button>
+
+            </form>
+        </section>
+
+        <!-- Order List -->
+        <section class="order-list-section">
+
+            <div class="order-section-heading">
+                <div>
+                    <h2>Order Records</h2>
+                    <p>View customer orders and update their status.</p>
+                </div>
+
+                <span class="order-count">
+                    {{ orders|length }} Orders
+                </span>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="order-toolbar">
+                <div class="order-search">
+                    <i data-lucide="search"></i>
+                    <input type="text"
+                           id="orderSearch"
+                           placeholder="Search order number or customer...">
+                </div>
+
+                <select id="orderStatusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="order-record-list" id="orderRecordList">
+
+                {% for order_data in orders %}
+                    {% set order = order_data["order"] %}
+
+                    <article class="order-record"
+                             data-status="{{ order.status|lower }}">
+
+                        <div class="order-record-header">
+                            <div>
+                                <span class="order-label">ORDER NUMBER</span>
+                                <h3>{{ order.order_number }}</h3>
+                                <p>{{ order.customer_name }} · {{ order.customer_email }}</p>
+                            </div>
+
+                            <span class="order-status status-{{ order.status|lower }}">
+                                {{ order.status|title }}
+                            </span>
+                        </div>
+
+                        <div class="order-record-details">
+                            <div>
+                                <span>Order Date</span>
+                                <strong>{{ order.order_date or "—" }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Total Amount</span>
+                                <strong>RM {{ "%.2f"|format(order.total_amount) }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="order-item-list">
+                            <h4>Order Items</h4>
+
+                            {% for item in order_data["items"] %}
+                                <div class="order-item">
+                                    <span>{{ item.product_name or "Product unavailable" }}</span>
+                                    <span>
+                                        {{ item.quantity }} × RM {{ "%.2f"|format(item.unit_price) }}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <form method="POST" class="order-status-form">
+                            <input type="hidden" name="action" value="update_status">
+                            <input type="hidden" name="order_id" value="{{ order.id }}">
+
+                            <label>Update Status</label>
+
+                            <select name="status">
+                                <option value="pending" {% if order.status == "pending" %}selected{% endif %}>Pending</option>
+                                <option value="processing" {% if order.status == "processing" %}selected{% endif %}>Processing</option>
+                                <option value="completed" {% if order.status == "completed" %}selected{% endif %}>Completed</option>
+                                <option value="cancelled" {% if order.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+                            </select>
+
+                            <button type="submit">
+                                <i data-lucide="save"></i>
+                                Save Status
+                            </button>
+                        </form>
+
+                    </article>
+
+                {% else %}
+                    <div class="order-empty">
+                        <i data-lucide="clipboard-list"></i>
+                        <strong>No orders found</strong>
+                        <p>Customer order records will appear here.</p>
+                    </div>
+                {% endfor %}
+
+                <p id="noOrderResults" class="order-empty" hidden>
+                    No orders match your search.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById("orderItemsContainer");
+    const addButton = document.getElementById("addOrderProduct");
+
+    function updateRemoveButtons() {
+        const rows = container.querySelectorAll(".order-product-row");
+
+        rows.forEach(function (row) {
+            row.querySelector(".remove-product").disabled = rows.length === 1;
+        });
+    }
+
+    addButton.addEventListener("click", function () {
+        const firstRow = container.querySelector(".order-product-row");
+        const newRow = firstRow.cloneNode(true);
+
+        newRow.querySelector("select").selectedIndex = 0;
+        newRow.querySelector("input").value = 1;
+
+        container.appendChild(newRow);
+        updateRemoveButtons();
+
+        if (window.lucide) lucide.createIcons();
+    });
+
+    container.addEventListener("click", function (event) {
+        const removeButton = event.target.closest(".remove-product");
+
+        if (removeButton && !removeButton.disabled) {
+            removeButton.closest(".order-product-row").remove();
+            updateRemoveButtons();
+        }
+    });
+
+    const searchInput = document.getElementById("orderSearch");
+    const statusFilter = document.getElementById("orderStatusFilter");
+    const records = document.querySelectorAll(".order-record");
+    const noResults = document.getElementById("noOrderResults");
+
+    function filterOrders() {
+        const keyword = searchInput.value.toLowerCase().trim();
+        const selectedStatus = statusFilter.value;
+        let visibleCount = 0;
+
+        records.forEach(function (record) {
+            const matchesKeyword = record.textContent.toLowerCase().includes(keyword);
+            const matchesStatus = selectedStatus === "all" ||
+                record.dataset.status === selectedStatus;
+
+            const visible = matchesKeyword && matchesStatus;
+
+            record.style.display = visible ? "" : "none";
+
+            if (visible) visibleCount++;
+        });
+
+        noResults.hidden = visibleCount !== 0;
+    }
+
+    searchInput.addEventListener("input", filterOrders);
+    statusFilter.addEventListener("change", filterOrders);
+
+    updateRemoveButtons();
+});
+</script>
+{% endblock %}

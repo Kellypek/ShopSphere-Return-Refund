@@ -1,0 +1,239 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-layout">
+
+{% include "admin/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <!-- Header -->
+        <header class="admin-header">
+            <div>
+                <p class="admin-eyebrow">ADMINISTRATION</p>
+                <h1>Dashboard Overview</h1>
+                <p class="admin-subtitle">
+                    Monitor your ShopSphere operations and activities.
+                </p>
+            </div>
+
+            <div class="admin-header-badge">
+                <i data-lucide="shield-check"></i>
+                Administrator
+            </div>
+        </header>
+
+
+        <!-- Welcome Banner -->
+        <section class="admin-welcome">
+            <div>
+                <span>SHOPSPHERE CONTROL PANEL</span>
+                <h2>Welcome back, {{ current_user.name }}!</h2>
+                <p>
+                    Here's an overview of your store's return
+                    and refund activities.
+                </p>
+            </div>
+
+            <div class="admin-welcome-icon">
+                <i data-lucide="chart-no-axes-combined"></i>
+            </div>
+        </section>
+
+
+        <!-- Statistics Cards -->
+        <section class="admin-stats-grid">
+
+            <div class="admin-stat-card stat-purple">
+                <div class="admin-stat-top">
+                    <span>Total Customers</span>
+                    <div class="admin-stat-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                </div>
+                <h2>{{ total_customers }}</h2>
+                <small>Registered accounts</small>
+            </div>
+
+            <div class="admin-stat-card stat-blue">
+                <div class="admin-stat-top">
+                    <span>Total Orders</span>
+                    <div class="admin-stat-icon">
+                        <i data-lucide="shopping-bag"></i>
+                    </div>
+                </div>
+                <h2>{{ total_orders }}</h2>
+                <small>Orders in the system</small>
+            </div>
+
+            <div class="admin-stat-card stat-orange">
+                <div class="admin-stat-top">
+                    <span>Return Requests</span>
+                    <div class="admin-stat-icon">
+                        <i data-lucide="package"></i>
+                    </div>
+                </div>
+                <h2>{{ total_returns }}</h2>
+                <small>Total submitted requests</small>
+            </div>
+
+            <div class="admin-stat-card stat-red">
+                <div class="admin-stat-top">
+                    <span>Pending Requests</span>
+                    <div class="admin-stat-icon">
+                        <i data-lucide="clock-3"></i>
+                    </div>
+                </div>
+                <h2>{{ pending_returns }}</h2>
+                <small>Waiting for your review</small>
+            </div>
+
+        </section>
+
+
+        <!-- Recent Return Requests Table -->
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+                <div>
+                    <h2>Recent Return Requests</h2>
+                    <p>Latest requests submitted by customers</p>
+                </div>
+
+                <a href="#" class="admin-view-link">
+                    View All
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+
+            {% if recent_returns %}
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Order ID</th>
+                            <th>Reason</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for request in recent_returns %}
+                        <tr>
+                            <td>
+                                <div class="admin-customer-cell">
+                                    <div class="table-avatar">
+                                        {{ request.customer_name[0]|upper }}
+                                    </div>
+                                    <strong>{{ request.customer_name }}</strong>
+                                </div>
+                            </td>
+
+                            <td>{{ request.order_number }}</td>
+
+                            <td>{{ request.reason }}</td>
+
+                            <td>{{ request.requested_at }}</td>
+
+                            <td>
+                                <span class="admin-status
+                                    status-{{ request.status|lower }}">
+                                    <span></span>
+                                    {{ request.status|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+
+            <div class="admin-empty">
+                <i data-lucide="inbox"></i>
+                <h3>No return requests yet</h3>
+                <p>
+                    Customer return requests will appear here
+                    when they are submitted.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- Quick Actions -->
+        <section class="admin-quick-section">
+
+            <div class="admin-panel-header">
+                <div>
+                    <h2>Quick Management</h2>
+                    <p>Access your frequently used management tools</p>
+                </div>
+            </div>
+
+            <div class="admin-quick-grid">
+
+                <a href="{{ url_for('admin_return_request') }}"
+                class="admin-quick-card {% if request.endpoint == 'admin_return_request' %}active{% endif %}">
+                    <div class="quick-icon purple">
+                        <i data-lucide="clipboard-check"></i>
+                    </div>
+                    <div>
+                        <h3>Review Returns</h3>
+                        <p>Approve or reject return requests</p>
+                    </div>
+                    <i data-lucide="chevron-right"
+                       class="quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_refund') }}"
+                class="admin-quick-card {% if request.endpoint == 'admin_refund' %}active{% endif %}">
+                    <div class="quick-icon blue">
+                        <i data-lucide="wallet"></i>
+                    </div>
+                    <div>
+                        <h3>Manage Refunds</h3>
+                        <p>Review and process refund records</p>
+                    </div>
+                    <i data-lucide="chevron-right"
+                       class="quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_customer') }}"
+                class="admin-quick-card {% if request.endpoint == 'admin_customer' %}active{% endif %}">
+                    <div class="quick-icon orange">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div>
+                        <h3>Customer Records</h3>
+                        <p>View registered customers</p>
+                    </div>
+                    <i data-lucide="chevron-right"
+                       class="quick-arrow"></i>
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

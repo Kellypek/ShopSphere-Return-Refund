@@ -1,0 +1,212 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/customer.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-layout">
+
+   {% include "admin/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <!-- Page Header -->
+        <header class="admin-header">
+            <div>
+                <p class="admin-eyebrow">ADMINISTRATION</p>
+                <h1>Customer</h1>
+                <p class="admin-subtitle">
+                    View and manage registered customers.
+                </p>
+            </div>
+
+            <div class="admin-header-badge">
+                <i data-lucide="shield-check"></i>
+                Administrator
+            </div>
+        </header>
+
+        <!-- Welcome Banner -->
+        <section class="customer-banner">
+            <div>
+                <span>CUSTOMER MANAGEMENT</span>
+                <h2>Know Your Customers</h2>
+                <p>
+                    Keep track of registered customers and their
+                    shopping and return activity.
+                </p>
+            </div>
+            <div class="customer-banner-icon">
+                <i data-lucide="users"></i>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="customer-stats">
+
+            <div class="customer-stat-card">
+                <div class="customer-stat-icon purple">
+                    <i data-lucide="users"></i>
+                </div>
+                <div>
+                    <p>Total Customers</p>
+                    <h3>{{ customers|length }}</h3>
+                </div>
+            </div>
+
+            <div class="customer-stat-card">
+                <div class="customer-stat-icon blue">
+                    <i data-lucide="shopping-bag"></i>
+                </div>
+                <div>
+                    <p>Total Orders</p>
+                    <h3>{{ customers|sum(attribute='total_orders') }}</h3>
+                </div>
+            </div>
+
+            <div class="customer-stat-card">
+                <div class="customer-stat-icon orange">
+                    <i data-lucide="package-open"></i>
+                </div>
+                <div>
+                    <p>Total Return Requests</p>
+                    <h3>{{ customers|sum(attribute='total_returns') }}</h3>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Customer List -->
+        <section class="customer-section">
+
+            <div class="customer-section-heading">
+                <div>
+                    <h2>Customer List</h2>
+                    <p>View all registered ShopSphere customers.</p>
+                </div>
+
+                <span class="customer-count">
+                    {{ customers|length }} Customers
+                </span>
+            </div>
+
+            <!-- Search -->
+            <div class="customer-search">
+                <i data-lucide="search"></i>
+                <input
+                    type="text"
+                    id="customerSearch"
+                    placeholder="Search by customer name or email..."
+                >
+            </div>
+
+            <!-- Customer Table -->
+            <div class="customer-table-wrapper">
+                <table class="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email Address</th>
+                            <th>Total Orders</th>
+                            <th>Return Requests</th>
+                            <th>Registered Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customerTableBody">
+
+                        {% for customer in customers %}
+                        <tr class="customer-row">
+
+                            <td>
+                                <div class="customer-name-cell">
+                                    <div class="customer-table-avatar">
+                                        {{ customer.name[0]|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ customer.name }}</strong>
+                                        <small>Customer #{{ customer.id }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>{{ customer.email }}</td>
+
+                            <td>
+                                <span class="customer-number">
+                                    {{ customer.total_orders }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="customer-number">
+                                    {{ customer.total_returns }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ customer.created_at or "—" }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="customer-empty">
+                                <i data-lucide="users"></i>
+                                <strong>No customers found</strong>
+                                <p>Registered customers will appear here.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+                <p id="noSearchResults" class="customer-empty" hidden>
+                    No customers match your search.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("customerSearch");
+    const rows = document.querySelectorAll(".customer-row");
+    const noResults = document.getElementById("noSearchResults");
+
+    searchInput.addEventListener("input", function () {
+
+        const keyword = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const matches = row.textContent.toLowerCase().includes(keyword);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        noResults.hidden = visibleCount !== 0;
+    });
+
+});
+</script>
+{% endblock %}

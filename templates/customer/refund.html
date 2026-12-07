@@ -1,0 +1,170 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/refund.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "customer/sidebar.html" %}
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Refund Status</h1>
+                <p>Track and manage your refund information.</p>
+            </div>
+
+            <div class="header-avatar">
+                {{ current_user.name[0]|upper }}
+            </div>
+        </header>
+
+        <!-- Refund Banner -->
+        <section class="refund-banner">
+            <div>
+                <span class="banner-label">REFUND TRACKING</span>
+                <h2>Your refund journey, made simple.</h2>
+                <p>Keep track of your refund progress and transaction details.</p>
+            </div>
+
+            <div class="refund-banner-icon">
+                <i data-lucide="wallet"></i>
+            </div>
+        </section>
+
+        {% set total_refunded = refunds|selectattr("status", "equalto", "completed")|sum(attribute="amount") %}
+
+        <!-- Refund Summary -->
+        <section class="refund-summary">
+
+            <div class="refund-summary-card">
+                <div class="refund-summary-icon">
+                    <i data-lucide="receipt"></i>
+                </div>
+
+                <div>
+                    <p>Total Refund Records</p>
+                    <h3>{{ refunds|length }}</h3>
+                </div>
+            </div>
+
+            <div class="refund-summary-card">
+                <div class="refund-summary-icon">
+                    <i data-lucide="check-circle"></i>
+                </div>
+
+                <div>
+                    <p>Completed Refunds</p>
+                    <h3>RM {{ "%.2f"|format(total_refunded) }}</h3>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Refund History -->
+        <section class="refund-history">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Refund History</h2>
+                    <p>View the latest updates on your refunds.</p>
+                </div>
+            </div>
+
+            {% if refunds %}
+
+                <div class="refund-list">
+
+                    {% for refund in refunds %}
+
+                        <article class="refund-card">
+
+                            <div class="refund-card-header">
+
+                                <div>
+                                    <span class="refund-label">ORDER NUMBER</span>
+                                    <h3>{{ refund.order_number }}</h3>
+                                </div>
+
+                                {% set status = refund.status|lower %}
+
+                                <span class="refund-status status-{{ status }}">
+                                    {{ refund.status|capitalize }}
+                                </span>
+
+                            </div>
+
+                            <div class="refund-details">
+
+                                <div>
+                                    <span>Return Reason</span>
+                                    <strong>{{ refund.reason }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Refund Amount</span>
+                                    <strong class="refund-amount">
+                                        RM {{ "%.2f"|format(refund.amount) }}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Reference Number</span>
+                                    <strong>
+                                        {{ refund.reference_number or "Not available yet" }}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Processed Date</span>
+                                    <strong>
+                                        {{ refund.processed_at or "Not processed yet" }}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="refund-empty-state">
+
+                    <div class="empty-icon">
+                        <i data-lucide="wallet"></i>
+                    </div>
+
+                    <h3>No Refund Records Yet</h3>
+
+                    <p>
+                        Your refund information will appear here once
+                        an administrator approves your return request
+                        and creates a refund record.
+                    </p>
+
+                    <a href="{{ url_for('customer_return_request') }}">
+                        View Return Requests
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

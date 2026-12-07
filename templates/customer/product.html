@@ -1,0 +1,490 @@
+
+{% extends "base.html" %}
+
+{% block title %}Product Catalogue | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/customer/dashboard.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/customer/products.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "customer/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="dashboard-main products-main">
+
+        <!-- Page Header -->
+        <header class="dashboard-header">
+
+            <div>
+                <p class="welcome-label">OUR PRODUCTS</p>
+
+                <h1>Product Catalogue</h1>
+
+                <p class="header-description">
+                    Explore our feminine care essentials.
+                </p>
+            </div>
+
+            <div class="header-avatar">
+                {{ current_user.name[0]|upper }}
+            </div>
+
+        </header>
+
+
+        <!-- Banner -->
+        <section class="products-banner">
+
+            <div>
+
+                <span class="banner-label">
+                    YOUR COMFORT MATTERS
+                </span>
+
+                <h2>Care for every moment.</h2>
+
+                <p>
+                    Thoughtfully designed feminine care essentials
+                    for comfort, confidence and everyday protection.
+                </p>
+
+            </div>
+
+            <div class="products-banner-icon">
+                <i data-lucide="flower-2"></i>
+            </div>
+
+        </section>
+
+
+        <!-- Product Features -->
+        <section class="features-section">
+
+            <div class="features-heading">
+
+                <span>WHY CHOOSE US</span>
+
+                <h2>Care you can feel confident about.</h2>
+
+            </div>
+
+            <div class="features-grid">
+
+                <div class="feature-item">
+                    <i data-lucide="shield-check"></i>
+                    <span>0 Fluorescent Agents</span>
+                </div>
+
+                <div class="feature-item">
+                    <i data-lucide="leaf"></i>
+                    <span>100% Organic Cotton</span>
+                </div>
+
+                <div class="feature-item">
+                    <i data-lucide="layers"></i>
+                    <span>0.08cm Ultra-Thin</span>
+                </div>
+
+                <div class="feature-item">
+                    <i data-lucide="badge-check"></i>
+                    <span>Medical-Grade Sterilisation</span>
+                </div>
+
+                <div class="feature-item">
+                    <i data-lucide="package"></i>
+                    <span>Individual Aluminium Packaging</span>
+                </div>
+
+                <div class="feature-item">
+                    <i data-lucide="droplets"></i>
+                    <span>Pro Absorption Technology</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Products -->
+        <section class="products-section">
+
+            <!-- Products Heading -->
+            <div class="products-heading">
+
+                <div>
+
+                    <p class="section-eyebrow">
+                        DISCOVER YOUR COMFORT
+                    </p>
+
+                    <h2>Our Collection</h2>
+
+                    <p>
+                        Find the right care for every moment of your cycle.
+                    </p>
+
+                </div>
+
+                <span class="products-count">
+                    {{ products|length }} Products
+                </span>
+
+            </div>
+
+
+            <!-- Database Products -->
+            {% if products %}
+
+            <div class="products-grid">
+
+                {% for product in products %}
+
+                <article class="product-card
+                    {% if product['category'] == 'Value Bundle' %}
+                        bundle-card
+                    {% endif %}">
+
+                    <!-- Product Image -->
+                    <div class="product-image">
+
+                        {% if product['product_name'] == 'Day Use' %}
+                            {% set image_file = 'images/day-use.jpg' %}
+
+                        {% elif product['product_name'] == 'Heavy Day' %}
+                            {% set image_file = 'images/heavy-day.jpg' %}
+
+                        {% elif product['product_name'] == 'Overnight' %}
+                            {% set image_file = 'images/overnight.jpg' %}
+
+                        {% elif product['product_name'] == 'Panty Liners' %}
+                            {% set image_file = 'images/panty-liners.jpg' %}
+
+                        {% elif product['product_name'] == 'Day Use Bundle' %}
+                            {% set image_file = 'images/day-bundle.jpg' %}
+
+                        {% elif product['product_name'] == 'Overnight Bundle' %}
+                            {% set image_file = 'images/overnight-bundle.jpg' %}
+
+                        {% else %}
+                            {% set image_file = '' %}
+
+                        {% endif %}
+
+
+                        {% if image_file %}
+
+                        <img
+                            src="{{ url_for('static', filename=image_file) }}"
+                            alt="{{ product['product_name'] }}"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+
+                        <div class="product-placeholder"
+                             style="display:none;">
+                            <i data-lucide="flower-2"></i>
+                        </div>
+
+                        {% else %}
+
+                        <div class="product-placeholder">
+                            <i data-lucide="flower-2"></i>
+                        </div>
+
+                        {% endif %}
+
+
+                        <!-- Product Category -->
+                        <span class="product-category">
+                            {{ product['category']|upper }}
+                        </span>
+
+
+                        <!-- Bundle Discount Label -->
+                        {% if product['product_name'] == 'Day Use Bundle' %}
+
+                            <span class="bundle-label">
+                                SAVE RM 6
+                            </span>
+
+                        {% elif product['product_name'] == 'Overnight Bundle' %}
+
+                            <span class="bundle-label">
+                                SAVE RM 12
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Product Details -->
+                    <div class="product-details">
+
+                        <!-- Product Name -->
+                        <h3>
+                            {{ product['product_name'] }}
+                        </h3>
+
+
+                        <!-- Product Description -->
+                        <p class="product-description">
+                            {{ product['description'] }}
+                        </p>
+
+
+                        <!-- Product Specifications -->
+                        {% if product['product_name'] == 'Day Use' %}
+
+                        <div class="product-specs">
+
+                            <div>
+                                <span>Length</span>
+                                <strong>245mm</strong>
+                            </div>
+
+                            <div>
+                                <span>Suitable For</span>
+                                <strong>Daily Activities</strong>
+                            </div>
+
+                            <div>
+                                <span>Package</span>
+                                <strong>10 pcs × 4 packs</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="product-highlights">
+                            <span>0.08cm Ultra-Thin</span>
+                            <span>Pro Quick Absorption</span>
+                        </div>
+
+
+                        {% elif product['product_name'] == 'Heavy Day' %}
+
+                        <div class="product-specs">
+
+                            <div>
+                                <span>Length</span>
+                                <strong>280mm</strong>
+                            </div>
+
+                            <div>
+                                <span>Suitable For</span>
+                                <strong>Heavy Flow</strong>
+                            </div>
+
+                            <div>
+                                <span>Package</span>
+                                <strong>10 pcs × 4 packs</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="product-highlights">
+                            <span>Wider Rear Design</span>
+                            <span>Anti-Leak Guard</span>
+                        </div>
+
+
+                        {% elif product['product_name'] == 'Overnight' %}
+
+                        <div class="product-specs">
+
+                            <div>
+                                <span>Length</span>
+                                <strong>350mm / 420mm</strong>
+                            </div>
+
+                            <div>
+                                <span>Suitable For</span>
+                                <strong>Night Protection</strong>
+                            </div>
+
+                            <div>
+                                <span>Package</span>
+                                <strong>10 pcs × 4 packs</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="product-highlights">
+                            <span>360° Coverage</span>
+                            <span>Extra-Wide Rear Wing</span>
+                        </div>
+
+
+                        {% elif product['product_name'] == 'Panty Liners' %}
+
+                        <div class="product-specs">
+
+                            <div>
+                                <span>Length</span>
+                                <strong>155mm</strong>
+                            </div>
+
+                            <div>
+                                <span>Suitable For</span>
+                                <strong>Daily Freshness</strong>
+                            </div>
+
+                            <div>
+                                <span>Package</span>
+                                <strong>20 pcs × 4 packs</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="product-highlights">
+                            <span>Ultra-Thin</span>
+                            <span>Organic Cotton Surface</span>
+                        </div>
+
+
+                        {% elif product['product_name'] == 'Day Use Bundle' %}
+
+                        <div class="bundle-includes">
+
+                            <span>
+                                <i data-lucide="check"></i>
+                                Day Use x 4 packs
+                            </span>
+
+                            <span>
+                                <i data-lucide="check"></i>
+                                Panty Liners x 4 packs
+                            </span>
+
+                        </div>
+
+                        <div class="product-highlights">
+                            <span>Everyday Care</span>
+                            <span>Better Value</span>
+                        </div>
+
+
+                        {% elif product['product_name'] == 'Overnight Bundle' %}
+
+                        <div class="bundle-includes">
+
+                            <span>
+                                <i data-lucide="check"></i>
+                                Overnight x 4 packs
+                            </span>
+
+                            <span>
+                                <i data-lucide="check"></i>
+                                Heavy Day x 4 packs
+                            </span>
+
+                        </div>
+
+                        <div class="product-highlights">
+                            <span>Extra Coverage</span>
+                            <span>Better Value</span>
+                        </div>
+
+                        {% endif %}
+
+
+                        <!-- Product Price -->
+                        <div class="product-footer">
+
+                            {% if product['product_name'] == 'Day Use Bundle' %}
+
+                            <div class="bundle-price">
+
+                                <strong>
+                                    RM {{ "%.2f"|format(product['price']) }}
+                                </strong>
+
+                                <del>RM 61.00</del>
+
+                            </div>
+
+
+                            {% elif product['product_name'] == 'Overnight Bundle' %}
+
+                            <div class="bundle-price">
+
+                                <strong>
+                                    RM {{ "%.2f"|format(product['price']) }}
+                                </strong>
+
+                                <del>RM 97.00</del>
+
+                            </div>
+
+
+                            {% else %}
+
+                            <strong>
+                                RM {{ "%.2f"|format(product['price']) }}
+                            </strong>
+
+                            {% endif %}
+
+
+                            <span class="product-available">
+
+                                <i data-lucide="check-circle-2"></i>
+
+                                Available
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            {% else %}
+
+            <!-- Empty Product State -->
+            <div class="products-empty">
+
+                <i data-lucide="package-open"></i>
+
+                <h3>No Products Available</h3>
+
+                <p>
+                    Please check back later for our product collection.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- Footer Note -->
+        <footer class="products-note">
+
+            <i data-lucide="info"></i>
+
+            <span>
+                Product information and prices are provided for
+                reference purposes.
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+{% endblock %}

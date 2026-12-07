@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+
+    <section class="illustration-panel register-illustration">
+        <div class="floating-shape shape-one">✦</div>
+        <div class="floating-shape shape-two">♡</div>
+        <div class="floating-shape shape-three">✧</div>
+
+        <div class="illustration-content">
+            <span class="eyebrow">LET'S GET STARTED</span>
+            <h1>A little joy<br>in every order!</h1>
+            <p>Create your account and manage your shopping experience with ease.</p>
+
+            <div class="mascot">
+                <div class="mascot-sparkle sparkle-left">✦</div>
+                <div class="mascot-sparkle sparkle-right">✧</div>
+                <div class="box-mascot">
+                    <div class="box-tape"></div>
+                    <div class="mascot-eyes">
+                        <span></span><span></span>
+                    </div>
+                    <div class="mascot-cheeks">
+                        <span></span><span></span>
+                    </div>
+                    <div class="mascot-mouth"></div>
+                </div>
+                <div class="mascot-shadow"></div>
+            </div>
+
+            <div class="illustration-caption">
+                <span>♡</span> Your happy shopping starts here!
+            </div>
+        </div>
+    </section>
+
+    <section class="form-panel">
+        <div class="auth-card register-card">
+            <div class="mobile-mascot">📦</div>
+
+            <span class="form-label">JOIN OUR COMMUNITY</span>
+            <h2>Create account</h2>
+            <p class="form-description">
+                It only takes a moment to get started.
+            </p>
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your name"
+                        value="{{ request.form.get('name', '') }}"
+                        required
+                        autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        value="{{ request.form.get('email', '') }}"
+                        required
+                        autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        required
+                        autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm password</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Enter your password again"
+                        required
+                        autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Create Account <span>→</span>
+                </button>
+            </form>
+
+            {% include "_google_button.html" %}
+            <div class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign in</a>
+            </div>
+
+            <div class="security-note">
+                <span>🔒</span> Your information stays protected.
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

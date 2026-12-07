@@ -1,0 +1,69 @@
+
+<aside class="dashboard-sidebar">
+
+    <div class="sidebar-brand">
+        <i data-lucide="shopping-bag"></i>
+        <span>ShopSphere</span>
+    </div>
+
+    <div class="sidebar-profile">
+        <div class="profile-avatar">
+            {{ current_user.name[0]|upper }}
+        </div>
+
+        <div>
+            <strong>{{ current_user.name }}</strong>
+            <small>Customer</small>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <p class="nav-heading">MENU</p>
+
+        <a href="{{ url_for('customer_dashboard') }}"
+           class="nav-item {% if request.endpoint == 'customer_dashboard' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Overview</span>
+        </a>
+
+        <a href="{{ url_for('customer_product') }}"
+           class="nav-item {% if request.endpoint == 'customer_product' %}active{% endif %}">
+            <i data-lucide="heart"></i>
+            <span>Product Catalogue</span>
+        </a>
+
+        <a href="{{ url_for('customer_order') }}"
+           class="nav-item {% if request.endpoint == 'customer_order' %}active{% endif %}">
+            <i data-lucide="shopping-bag"></i>
+            <span>My Orders</span>
+        </a>
+
+        <a href="{{ url_for('customer_return_request') }}"
+           class="nav-item {% if request.endpoint == 'customer_return_request' %}active{% endif %}">
+            <i data-lucide="package"></i>
+            <span>Return Requests</span>
+        </a>
+
+        <a href="{{ url_for('customer_refund') }}"
+        class="nav-item {% if request.endpoint == 'customer_refund' %}active{% endif %}">
+            <i data-lucide="wallet"></i>
+            <span>Refund Status</span>
+        </a>
+
+        <a href="{{ url_for('customer_profile') }}"
+        class="nav-item {% if request.endpoint == 'customer_profile' %}active{% endif %}">
+            <i data-lucide="user-round"></i>
+            <span>My Profile</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">
+            <i data-lucide="log-out"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+</aside>

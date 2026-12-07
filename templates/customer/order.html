@@ -1,0 +1,255 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Orders | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/order.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    {% include "customer/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+        <!-- Page Header -->
+        <header class="dashboard-header">
+            <div>
+                <p class="welcome-label">ORDER MANAGEMENT</p>
+                <h1>My Orders</h1>
+                <p class="header-description">
+                    View and keep track of your ShopSphere order history.
+                </p>
+            </div>
+
+            <div class="header-avatar">
+                {{ current_user.name[0]|upper }}
+            </div>
+        </header>
+
+        <!-- Orders Banner -->
+        <section class="orders-banner">
+            <div class="orders-banner-content">
+                <span class="banner-label">YOUR SHOPSPHERE PURCHASES</span>
+                <h2>Every order, all in one place.</h2>
+                <p>
+                    Review your previous purchases and check the details
+                    of each order whenever you need them.
+                </p>
+            </div>
+
+            <div class="orders-banner-illustration">
+                <i data-lucide="package-check"></i>
+            </div>
+        </section>
+
+        <!-- Order Summary -->
+        <section class="order-summary">
+            <div class="order-summary-card">
+                <div class="summary-icon">
+                    <i data-lucide="shopping-bag"></i>
+                </div>
+
+                <div>
+                    <p>Total Orders</p>
+                    <h2>{{ orders|length }}</h2>
+                    <small>All your recorded orders</small>
+                </div>
+            </div>
+
+            <div class="order-summary-card">
+                <div class="summary-icon">
+                    <i data-lucide="calendar-days"></i>
+                </div>
+
+                <div>
+                    <p>Order History</p>
+                    <h2>
+                        {% if orders %}
+                            Available
+                        {% else %}
+                            Empty
+                        {% endif %}
+                    </h2>
+                    <small>Your purchase records</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Orders Section -->
+        <section class="orders-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Order History</h2>
+                    <p>
+                        Here are all the orders associated with your account.
+                    </p>
+                </div>
+
+                <span class="orders-count">
+                    {{ orders|length }} orders
+                </span>
+            </div>
+
+            {% if orders %}
+
+                <div class="orders-list">
+
+                    {% for order_data in orders %}
+
+                        {% set order = order_data["order"] %}
+
+                        <!-- Individual Order Card -->
+                        <article class="order-card">
+
+                            <!-- Order Header -->
+                            <div class="order-card-header">
+
+                                <div class="order-reference">
+                                    <div class="order-product-icon">
+                                        <i data-lucide="package"></i>
+                                    </div>
+
+                                    <div>
+                                        <span class="order-label">
+                                            ORDER NUMBER
+                                        </span>
+
+                                        <h3>
+                                            {{ order.order_number }}
+                                        </h3>
+                                    </div>
+                                </div>
+
+                                <span class="order-status-badge status-{{ order.status|lower|replace(' ', '-') }}">
+                                    {{ order.status|title }}
+                                </span>
+
+                            </div>
+
+                            <!-- Order Information -->
+                            <div class="order-meta">
+
+                                <div class="order-meta-item">
+                                    <i data-lucide="calendar"></i>
+
+                                    <div>
+                                        <small>Order Date</small>
+                                        <span>{{ order.order_date }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="order-meta-item">
+                                    <i data-lucide="receipt"></i>
+
+                                    <div>
+                                        <small>Total Amount</small>
+                                        <span>
+                                            RM {{ "%.2f"|format(order.total_amount) }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Order Items -->
+                            <div class="order-items-section">
+
+                                <h4>
+                                    <i data-lucide="shopping-basket"></i>
+                                    Order Items
+                                </h4>
+
+                                <div class="order-items-list">
+
+                                    {% for item in order_data["items"] %}
+
+                                        <div class="order-item">
+
+                                            <div class="order-item-icon">
+                                                <i data-lucide="package-2"></i>
+                                            </div>
+
+                                            <div class="order-item-info">
+                                                <strong>
+                                                    {{ item.product_name or "Product Unavailable" }}
+                                                </strong>
+
+                                                <small>
+                                                    RM {{ "%.2f"|format(item.unit_price) }}
+                                                    × {{ item.quantity }}
+                                                </small>
+                                            </div>
+
+                                            <div class="order-item-total">
+                                                RM {{ "%.2f"|format(item.unit_price * item.quantity) }}
+                                            </div>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                            <!-- Order Footer -->
+                            <div class="order-card-footer">
+
+                                <span>
+                                    {{ order_data["items"]|length }} item(s)
+                                </span>
+
+                                <div class="order-total">
+                                    <span>Order Total</span>
+
+                                    <strong>
+                                        RM {{ "%.2f"|format(order.total_amount) }}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <!-- Empty State -->
+                <div class="empty-orders">
+
+                    <div class="empty-icon">
+                        <i data-lucide="shopping-bag"></i>
+                    </div>
+
+                    <h3>No orders yet</h3>
+
+                    <p>
+                        You don't have any order records at the moment.
+                        Your order history will appear here once an order
+                        has been recorded for your account.
+                    </p>
+
+                    <a href="{{ url_for('customer_product') }}"
+                       class="browse-products-btn">
+                        Browse Products
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+</div>
+{% endblock %}

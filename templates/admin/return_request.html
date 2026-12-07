@@ -1,0 +1,304 @@
+
+{% extends "base.html" %}
+
+{% block title %}Return Request Management | ShopSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/return_request.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    {% include "admin/sidebar.html" %}
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <div class="return-page-header">
+            <div>
+                <p class="admin-eyebrow">ADMINISTRATION</p>
+                <h1>Return Request</h1>
+                <p>Review and manage customer return requests.</p>
+            </div>
+            <div class="admin-header-badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" class="lucide lucide-shield-check"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                Administrator
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <section class="return-summary">
+
+            <div class="return-summary-card">
+                <div class="summary-icon">
+                    <i data-lucide="clipboard-list"></i>
+                </div>
+                <div>
+                    <p>Total Requests</p>
+                    <h2>{{ return_requests|length }}</h2>
+                </div>
+            </div>
+
+            <div class="return-summary-card">
+                <div class="summary-icon pending-icon">
+                    <i data-lucide="clock"></i>
+                </div>
+                <div>
+                    <p>Pending</p>
+                    <h2>{{ return_requests|selectattr("status", "equalto", "pending")|list|length }}</h2>
+                </div>
+            </div>
+
+            <div class="return-summary-card">
+                <div class="summary-icon approved-icon">
+                    <i data-lucide="check-circle"></i>
+                </div>
+                <div>
+                    <p>Approved</p>
+                    <h2>{{ return_requests|selectattr("status", "equalto", "approved")|list|length }}</h2>
+                </div>
+            </div>
+
+            <div class="return-summary-card">
+                <div class="summary-icon rejected-icon">
+                    <i data-lucide="x-circle"></i>
+                </div>
+                <div>
+                    <p>Rejected</p>
+                    <h2>{{ return_requests|selectattr("status", "equalto", "rejected")|list|length }}</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Request List -->
+        <section class="return-management-section">
+
+            <div class="return-section-heading">
+                <div>
+                    <h2>All Return Requests</h2>
+                    <p>Review submitted requests and supporting attachments.</p>
+                </div>
+
+                <div class="return-filter">
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if return_requests %}
+
+                <div class="return-request-list">
+
+                    {% for item in return_requests %}
+
+                    <article class="return-request-card"
+                             data-status="{{ item.status|lower }}">
+
+                        <div class="return-card-top">
+
+                            <div>
+                                <span class="return-order-number">
+                                    {{ item.order_number }}
+                                </span>
+
+                                <h3>Return Request #{{ item.id }}</h3>
+
+                                <p class="return-customer">
+                                    <i data-lucide="user"></i>
+                                    {{ item.customer_name }}
+                                    <span>{{ item.customer_email }}</span>
+                                </p>
+                            </div>
+
+                            <span class="return-status status-{{ item.status|lower }}">
+                                {{ item.status|replace("_", " ")|title }}
+                            </span>
+
+                        </div>
+
+                        <div class="return-details-grid">
+
+                            <div>
+                                <label>Return Reason</label>
+                                <p>{{ item.reason|replace("_", " ")|title }}</p>
+                            </div>
+
+                            <div>
+                                <label>Order Date</label>
+                                <p>
+                                    {{ item.order_date if item.order_date else "—" }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <label>Order Amount</label>
+                                <p>RM {{ "%.2f"|format(item.total_amount) }}</p>
+                            </div>
+
+                            <div>
+                                <label>Submitted On</label>
+                                <p>
+                                    {{ item.requested_at if item.requested_at else "—" }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="return-description">
+                            <label>Customer Description</label>
+                            <p>{{ item.description or "No additional description provided." }}</p>
+                        </div>
+
+                        <!-- Attachments -->
+                        {% set request_attachments = attachments|selectattr("return_request_id", "equalto", item.id)|list %}
+
+                        <div class="return-attachments">
+                            <label>Attachments</label>
+
+                            {% if request_attachments %}
+                                <div class="attachment-list">
+                                    {% for attachment in request_attachments %}
+                                        <div class="attachment-item">
+                                            <i data-lucide="file"></i>
+
+                                            <a href="{{ url_for('admin_return_attachment', attachment_id=attachment.id) }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer">
+                                                {{ attachment.original_filename }}
+                                            </a>
+
+                                            <i data-lucide="external-link"></i>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="no-attachment">No attachments submitted.</p>
+                            {% endif %}
+                        </div>
+
+                        {% if item.admin_note %}
+                            <div class="admin-review-note">
+                                <label>Admin Note</label>
+                                <p>{{ item.admin_note }}</p>
+                            </div>
+                        {% endif %}
+
+                        {% if item.status|lower == "pending" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('admin_return_request') }}"
+                                  class="return-review-form">
+
+                                <input type="hidden"
+                                       name="return_request_id"
+                                       value="{{ item.id }}">
+
+                                <div class="admin-note-field">
+                                    <label for="admin-note-{{ item.id }}">
+                                        Admin Note
+                                    </label>
+
+                                    <textarea
+                                        id="admin-note-{{ item.id }}"
+                                        name="admin_note"
+                                        placeholder="Enter your review notes..."
+                                        rows="2"></textarea>
+                                </div>
+
+                                <div class="return-action-buttons">
+
+                                    <button type="submit"
+                                            name="action"
+                                            value="approve"
+                                            class="approve-button"
+                                            onclick="return confirm('Approve this return request?')">
+                                        <i data-lucide="check"></i>
+                                        Approve
+                                    </button>
+
+                                    <button type="submit"
+                                            name="action"
+                                            value="reject"
+                                            class="reject-button"
+                                            onclick="return confirm('Reject this return request?')">
+                                        <i data-lucide="x"></i>
+                                        Reject
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        {% else %}
+
+                            <div class="reviewed-information">
+                                <i data-lucide="check-circle"></i>
+                                This request has already been reviewed.
+                                {% if item.reviewed_at %}
+                                    <span>
+                                        {{ item.reviewed_at if item.reviewed_at else "—" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-return-state">
+                    <i data-lucide="inbox"></i>
+                    <h3>No Return Requests Yet</h3>
+                    <p>Customer return requests will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusFilter = document.getElementById("statusFilter");
+    const requestCards = document.querySelectorAll(".return-request-card");
+
+    if (!statusFilter) return;
+
+    statusFilter.addEventListener("change", function () {
+
+        const selectedStatus = this.value;
+
+        requestCards.forEach(function (card) {
+
+            const cardStatus = card.dataset.status;
+
+            card.style.display =
+                selectedStatus === "all" || cardStatus === selectedStatus
+                    ? ""
+                    : "none";
+
+        });
+
+    });
+
+});
+</script>
+{% endblock %}

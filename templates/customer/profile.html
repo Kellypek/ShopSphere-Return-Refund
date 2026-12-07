@@ -1,0 +1,210 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customer/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "customer/sidebar.html" %}
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>My Profile</h1>
+                <p>Manage your personal information and account security.</p>
+            </div>
+
+            <div class="header-avatar">
+                {{ current_user.name[0]|upper }}
+            </div>
+        </header>
+
+        <section class="profile-banner">
+            <div>
+                <span class="banner-label">ACCOUNT SETTINGS</span>
+                <h2>Your account, your way.</h2>
+                <p>Keep your personal information and password up to date.</p>
+            </div>
+            <div class="profile-banner-icon">
+                <i data-lucide="user-round"></i>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="return-alert {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="profile-card">
+
+            <div class="profile-section-heading">
+                <div class="profile-section-icon">
+                    <i data-lucide="user-round"></i>
+                </div>
+                <div>
+                    <h2>Personal Information</h2>
+                    <p>Update the name associated with your account.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('customer_profile') }}">
+
+                <div class="profile-form-group">
+                    <label>Full Name</label>
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ current_user.name }}"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="profile-form-group">
+                    <label>Email Address</label>
+                    <input
+                        type="email"
+                        value="{{ current_user.email }}"
+                        disabled
+                    >
+                    <small>Your email address cannot be changed here.</small>
+                </div>
+
+                <div class="profile-form-group">
+                    <label>Account Type</label>
+                    <input
+                        type="text"
+                        value="{{ current_user.role|capitalize }}"
+                        disabled
+                    >
+                </div>
+
+                <button type="submit" class="profile-save-button">
+                    <i data-lucide="save"></i>
+                    Save Changes
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="profile-card">
+
+            <div class="profile-section-heading">
+                <div class="profile-section-icon">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <div>
+                    <h2>Change Password</h2>
+                    <p>Update your password to keep your account secure.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('customer_profile') }}">
+
+                <input
+                    type="hidden"
+                    name="name"
+                    value="{{ current_user.name }}"
+                >
+
+                <div class="profile-form-group">
+                    <label>Current Password</label>
+
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="current_password"
+                            name="current_password"
+                            placeholder="Enter your current password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('current_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <div class="profile-form-group">
+                    <label>New Password</label>
+
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="new_password"
+                            name="new_password"
+                            placeholder="Enter your new password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('new_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <div class="profile-form-group">
+                    <label>Confirm New Password</label>
+
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Re-enter your new password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('confirm_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="profile-save-button">
+                    <i data-lucide="lock"></i>
+                    Update Password
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+    } else {
+        input.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
+
+{% endblock %}

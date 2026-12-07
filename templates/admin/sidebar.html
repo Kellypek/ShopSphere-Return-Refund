@@ -1,0 +1,62 @@
+
+<aside class="admin-sidebar">
+
+    <div class="admin-brand">
+        <i data-lucide="package"></i>
+        <span>ShopSphere</span>
+    </div>
+
+    <div class="admin-profile">
+        <div class="admin-avatar">
+            {{ current_user.name[0]|upper }}
+        </div>
+        <div>
+            <strong>{{ current_user.name }}</strong>
+            <small>Administrator</small>
+        </div>
+    </div>
+
+    <nav class="admin-nav">
+
+        <p class="admin-nav-heading">MANAGEMENT</p>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="admin-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('admin_return_request') }}"
+           class="admin-nav-item {% if request.endpoint == 'admin_return_request' %}active{% endif %}">
+            <i data-lucide="package-open"></i>
+            <span>Return Request</span>
+        </a>
+
+        <a href="{{ url_for('admin_refund') }}"
+           class="admin-nav-item {% if request.endpoint == 'admin_refund' %}active{% endif %}">
+            <i data-lucide="wallet"></i>
+            <span>Refund</span>
+        </a>
+
+        <a href="{{ url_for('admin_customer') }}"
+        class="admin-nav-item {% if request.endpoint == 'admin_customer' %}active{% endif %}">
+            <i data-lucide="users"></i>
+            <span>Customer</span>
+        </a>
+
+        <a href="{{ url_for('admin_order') }}"
+        class="admin-nav-item {% if request.endpoint == 'admin_order' %}active{% endif %}">
+            <i data-lucide="clipboard-list"></i>
+            <span>Order</span>
+        </a>
+
+    </nav>
+
+    <div class="admin-sidebar-bottom">
+        <a href="{{ url_for('auth.logout') }}">
+            <i data-lucide="log-out"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+</aside>
