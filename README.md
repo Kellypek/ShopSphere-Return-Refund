@@ -44,11 +44,7 @@ ShopSphere-Return-Refund/
 │
 ├── routes/
 │   ├── auth.py
-│   ├── customer.py
-│   ├── admin.py
 │   └── decorators.py
-│
-├── services/
 │
 ├── static/
 │   ├── css/
@@ -58,10 +54,10 @@ ShopSphere-Return-Refund/
 │   ├── admin/
 │   ├── auth/
 │   ├── customer/
+│   ├── _google_button.html
 │   └── base.html
 │
 ├── tests/
-│   ├── __init__.py
 │   ├── conftest.py
 │   ├── test_auth.py
 │   ├── test_customer.py
@@ -70,27 +66,32 @@ ShopSphere-Return-Refund/
 ├── .gitignore
 ├── app.py
 ├── config.py
+├── create_admin.py
+├── seed_data.py
 ├── database.py
 ├── requirements.txt
 └── README.md
 ```
 
-**Folder Description**
+### Folder Description
 
 | Folder / File | Description |
 |---|---|
-| `.github/workflows/` | GitHub Actions CI/CD configuration |
-| `instance/` | SQLite database and uploaded attachments (local runtime data) |
-| `models/` | Database models |
-| `routes/` | Authentication, customer and admin routes |
-| `services/` | Application service logic |
-| `static/` | CSS and JavaScript files |
-| `templates/` | HTML templates |
-| `tests/` | Automated test cases |
-| `app.py` | Main Flask application |
-| `config.py` | Application configuration |
-| `database.py` | Database connection and initialization |
-| `requirements.txt` | Python dependencies |
+| `.github/workflows/` | GitHub Actions CI/CD workflow configuration. |
+| `instance/` | Stores the SQLite database and uploaded attachments. |
+| `models/` | Contains database models and user-related logic. |
+| `routes/` | Handles authentication and access control. |
+| `static/` | Contains CSS and JavaScript files. |
+| `templates/` | Contains HTML templates for admin, customer and authentication pages. |
+| `tests/` | Contains automated test cases and test configuration. |
+| `app.py` | Main Flask application. |
+| `config.py` | Application configuration and environment settings. |
+| `create_admin.py` | Script for creating an administrator account. |
+| `seed_data.py` | Script for inserting sample data. |
+| `database.py` | Handles database connections and initialization. |
+| `requirements.txt` | Lists the required Python dependencies. |
+| `README.md` | Project documentation and setup instructions. |
+| `.gitignore` | Specifies files and folders excluded from Git tracking. |
 
 ## Installation
 
