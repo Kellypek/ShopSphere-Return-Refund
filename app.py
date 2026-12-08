@@ -13,6 +13,7 @@ from routes.decorators import role_required
 
 import os
 import uuid
+import math
 
 login_manager = LoginManager()
 
@@ -1009,6 +1010,199 @@ def create_app():
             "admin/order.html",
             orders=orders_with_items,
             customers=customers,
+            products=products
+        )
+    
+    @app.route("/admin/product", methods=["GET", "POST"])
+    @role_required("admin")
+    def admin_product():
+
+        db = get_db()
+
+        # Product image upload settings
+        upload_folder = os.path.join(app.static_folder, "images")
+        allowed_extensions = {".png", ".jpg", ".jpeg", ".webp"}
+        max_file_size = 5 * 1024 * 1024  # 5 MB
+
+        def save_product_image(uploaded_file):
+
+            if not uploaded_file or not uploaded_file.filename:
+                return None
+
+            filename = secure_filename(uploaded_file.filename)
+            extension = os.path.splitext(filename)[1].lower()
+
+            if extension not in allowed_extensions:
+                raise ValueError("Only PNG, JPG and WEBP images are allowed.")
+
+            if uploaded_file.mimetype not in {
+                "image/png",
+                "image/jpeg",
+                "image/webp"
+            }:
+                raise ValueError("Invalid image file type.")
+
+            uploaded_file.stream.seek(0, os.SEEK_END)
+            file_size = uploaded_file.stream.tell()
+            uploaded_file.stream.seek(0)
+
+            if file_size > max_file_size:
+                raise ValueError("Image size must not exceed 5 MB.")
+
+            os.makedirs(upload_folder, exist_ok=True)
+
+            unique_filename = f"{uuid.uuid4().hex}{extension}"
+
+            uploaded_file.save(
+                os.path.join(upload_folder, unique_filename)
+            )
+
+            # Store relative path in database
+            return f"images/{unique_filename}"
+
+        if request.method == "POST":
+
+            action = request.form.get("action")
+
+            uploaded_file = request.files.get("product_image")
+
+            # Add a new product
+            if action == "create":
+
+                product_name = request.form.get("product_name", "").strip()
+                category = request.form.get("category", "").strip()
+                description = request.form.get("description", "").strip()
+                price = request.form.get("price", "").strip()
+
+                try:
+                    price = float(price)
+                except (ValueError, TypeError):
+                    price = 0
+
+                if not product_name or not category:
+                    flash("Product name and category are required.", "danger")
+
+                elif not math.isfinite(price) or price <= 0:
+                    flash("Please enter a valid product price.", "danger")
+
+                else:
+                    try:
+                        image_url = save_product_image(uploaded_file) or ""
+
+                        db.execute("""
+                            INSERT INTO products
+                            (product_name, category, description, price,
+                            image_url, is_active)
+                            VALUES (?, ?, ?, ?, ?, 1)
+                        """, (
+                            product_name,
+                            category,
+                            description,
+                            price,
+                            image_url
+                        ))
+
+                        db.commit()
+                        flash("Product added successfully.", "success")
+
+                    except ValueError as error:
+                        flash(str(error), "danger")
+
+            # Update an existing product
+            elif action == "update":
+
+                product_id = request.form.get("product_id")
+                product_name = request.form.get("product_name", "").strip()
+                category = request.form.get("category", "").strip()
+                description = request.form.get("description", "").strip()
+                price = request.form.get("price", "").strip()
+
+                try:
+                    price = float(price)
+                except (ValueError, TypeError):
+                    price = 0
+
+                existing_product = db.execute("""
+                    SELECT *
+                    FROM products
+                    WHERE id = ?
+                """, (product_id,)).fetchone()
+
+                if not existing_product:
+                    flash("Product not found.", "danger")
+
+                elif not product_name or not category:
+                    flash("Product name and category are required.", "danger")
+
+                elif not math.isfinite(price) or price <= 0:
+                    flash("Please enter a valid product price.", "danger")
+
+                else:
+                    try:
+                        # Keep the existing image if no new image is uploaded
+                        image_url = existing_product["image_url"] or ""
+
+                        if uploaded_file and uploaded_file.filename:
+                            image_url = save_product_image(uploaded_file)
+
+                        db.execute("""
+                            UPDATE products
+                            SET product_name = ?,
+                                category = ?,
+                                description = ?,
+                                price = ?,
+                                image_url = ?
+                            WHERE id = ?
+                        """, (
+                            product_name,
+                            category,
+                            description,
+                            price,
+                            image_url,
+                            product_id
+                        ))
+
+                        db.commit()
+                        flash("Product updated successfully.", "success")
+
+                    except ValueError as error:
+                        flash(str(error), "danger")
+
+            # Activate or deactivate a product
+            elif action == "toggle":
+
+                product_id = request.form.get("product_id")
+
+                result = db.execute("""
+                    UPDATE products
+                    SET is_active = CASE
+                        WHEN is_active = 1 THEN 0
+                        ELSE 1
+                    END
+                    WHERE id = ?
+                """, (product_id,))
+
+                db.commit()
+
+                if result.rowcount == 0:
+                    flash("Product not found.", "danger")
+                else:
+                    flash("Product availability updated successfully.", "success")
+
+            else:
+                flash("Invalid product action.", "danger")
+
+            return redirect(url_for("admin_product"))
+
+        # Retrieve all products, including inactive products
+        products = db.execute("""
+            SELECT *
+            FROM products
+            ORDER BY id DESC
+        """).fetchall()
+
+        return render_template(
+            "admin/product.html",
             products=products
         )
 

@@ -38,6 +38,12 @@
             <span>Refund</span>
         </a>
 
+        <a href="{{ url_for('admin_product') }}"
+        class="admin-nav-item {% if request.endpoint == 'admin_product' %}active{% endif %}">
+            <i data-lucide="package"></i>
+            <span>Product</span>
+        </a>
+
         <a href="{{ url_for('admin_customer') }}"
         class="admin-nav-item {% if request.endpoint == 'admin_customer' %}active{% endif %}">
             <i data-lucide="users"></i>

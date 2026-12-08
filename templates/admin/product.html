@@ -1,0 +1,653 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/product.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-layout">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Page Header -->
+        <header class="admin-header">
+            <div>
+                <p class="admin-eyebrow">ADMINISTRATION</p>
+                <h1>Product</h1>
+                <p class="admin-subtitle">
+                    View and manage the ShopSphere product catalogue.
+                </p>
+            </div>
+
+            <div class="admin-header-badge">
+                <i data-lucide="shield-check"></i>
+                Administrator
+            </div>
+        </header>
+
+        <!-- Welcome Banner -->
+        <section class="product-banner">
+            <div>
+                <span>PRODUCT MANAGEMENT</span>
+                <h2>Manage Your Catalogue</h2>
+                <p>
+                    Keep product information, pricing and catalogue
+                    availability up to date.
+                </p>
+            </div>
+
+            <div class="product-banner-icon">
+                <i data-lucide="package"></i>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="product-stats">
+
+            <div class="product-stat-card">
+                <div class="product-stat-icon purple">
+                    <i data-lucide="package"></i>
+                </div>
+                <div>
+                    <p>Total Products</p>
+                    <h3>{{ products|length }}</h3>
+                </div>
+            </div>
+
+            <div class="product-stat-card">
+                <div class="product-stat-icon green">
+                    <i data-lucide="check-circle"></i>
+                </div>
+                <div>
+                    <p>Active Products</p>
+                    <h3>{{ products|selectattr('is_active')|list|length }}</h3>
+                </div>
+            </div>
+
+            <div class="product-stat-card">
+                <div class="product-stat-icon orange">
+                    <i data-lucide="archive"></i>
+                </div>
+                <div>
+                    <p>Inactive Products</p>
+                    <h3>{{ products|rejectattr('is_active')|list|length }}</h3>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Product List -->
+        <section class="product-section">
+
+            <div class="product-section-heading">
+                <div>
+                    <h2>Product Catalogue</h2>
+                    <p>View and manage all ShopSphere products.</p>
+                </div>
+
+                <button type="button"
+                        class="product-add-btn"
+                        onclick="openProductModal('add')">
+                    <i data-lucide="plus"></i>
+                    Add Product
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="product-search">
+                <i data-lucide="search"></i>
+                <input
+                    type="text"
+                    id="productSearch"
+                    placeholder="Search by product name or category..."
+                >
+            </div>
+
+            <!-- Product Table -->
+            <div class="product-table-wrapper">
+
+                <table class="product-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTableBody">
+
+                        {% for product in products %}
+
+                        <tr class="product-row">
+
+                            <!-- Product Information -->
+                            <td>
+                                <div class="product-name-cell">
+
+                                    <div class="product-table-image">
+                                        {% if product.image_url %}
+                                            <img
+                                                src="{{ url_for('static', filename=product.image_url.lstrip('/')) }}"
+                                                alt="{{ product.product_name }}"
+                                            >
+                                        {% else %}
+                                            <i data-lucide="package"></i>
+                                        {% endif %}
+                                    </div>
+
+                                    <div>
+                                        <strong>{{ product.product_name }}</strong>
+                                        <small>Product #{{ product.id }}</small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <!-- Category -->
+                            <td>{{ product.category }}</td>
+
+                            <!-- Price -->
+                            <td class="product-price">
+                                RM {{ "%.2f"|format(product.price) }}
+                            </td>
+
+                            <!-- Status -->
+                            <td>
+                                {% if product.is_active %}
+                                    <span class="product-status active">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="product-status inactive">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <div class="product-actions">
+
+                                    <button
+                                        type="button"
+                                        class="product-action-btn edit"
+                                        title="Edit Product"
+                                        data-product='{{ {
+                                            "id": product.id,
+                                            "product_name": product.product_name,
+                                            "category": product.category,
+                                            "description": product.description or "",
+                                            "price": product.price,
+                                            "image_url": product.image_url or ""
+                                        }|tojson|forceescape }}'>
+
+                                        <i data-lucide="pencil"></i>
+                                        Edit
+                                    </button>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin_product') }}"
+                                        onsubmit="return confirm('Are you sure you want to {% if product.is_active %}deactivate{% else %}activate{% endif %} this product?');">
+
+                                        <input
+                                            type="hidden"
+                                            name="action"
+                                            value="toggle"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="product_id"
+                                            value="{{ product.id }}"
+                                        >
+
+                                        {% if product.is_active %}
+                                            <button
+                                                type="submit"
+                                                class="product-action-btn deactivate">
+                                                Deactivate
+                                            </button>
+                                        {% else %}
+                                            <button
+                                                type="submit"
+                                                class="product-action-btn activate">
+                                                Activate
+                                            </button>
+                                        {% endif %}
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="product-empty">
+                                <i data-lucide="package"></i>
+                                <strong>No products found</strong>
+                                <p>Products will appear here once added.</p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <p id="noProductResults" class="product-empty" hidden>
+                    No products match your search.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- Add / Edit Product Modal -->
+<div class="product-modal" id="productModal">
+
+    <div class="product-modal-content">
+
+        <!-- Modal Header -->
+        <div class="product-modal-header">
+
+            <div>
+                <p>PRODUCT CATALOGUE</p>
+                <h2 id="productModalTitle">Add Product</h2>
+            </div>
+
+            <button
+                type="button"
+                class="product-modal-close"
+                onclick="closeProductModal()">
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+
+        <!-- Product Form -->
+        <form
+            method="POST"
+            action="{{ url_for('admin_product') }}"
+            enctype="multipart/form-data"
+            id="productForm">
+
+            <input
+                type="hidden"
+                name="action"
+                id="productAction"
+                value="create"
+            >
+
+            <input
+                type="hidden"
+                name="product_id"
+                id="productId"
+            >
+
+            <input
+                type="hidden"
+                name="existing_image"
+                id="existingImage"
+            >
+
+
+            <!-- Product Name -->
+            <div class="product-form-group">
+
+                <label for="productName">Product Name</label>
+
+                <input
+                    type="text"
+                    id="productName"
+                    name="product_name"
+                    placeholder="Enter product name"
+                    maxlength="150"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Category -->
+            <div class="product-form-group">
+
+                <label for="productCategory">Category</label>
+
+                <select
+                    id="productCategory"
+                    name="category"
+                    required>
+
+                    <option value="">Select category</option>
+                    <option value="Day Use">Day Use</option>
+                    <option value="Heavy Day">Heavy Day</option>
+                    <option value="Overnight">Overnight</option>
+                    <option value="Panty Liners">Panty Liners</option>
+                    <option value="Value Bundle">Value Bundle</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Price -->
+            <div class="product-form-group">
+
+                <label for="productPrice">Price (RM)</label>
+
+                <input
+                    type="number"
+                    id="productPrice"
+                    name="price"
+                    placeholder="0.00"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Product Image Upload -->
+            <div class="product-form-group">
+
+                <label for="productImage">Product Image</label>
+
+                <div class="product-upload-area" id="productUploadArea">
+
+                    <input
+                        type="file"
+                        id="productImage"
+                        name="product_image"
+                        accept="image/png, image/jpeg, image/webp"
+                        hidden
+                    >
+
+                    <div class="product-upload-content" id="uploadContent">
+
+                        <div class="product-upload-icon">
+                            <i data-lucide="image-plus"></i>
+                        </div>
+
+                        <strong>Click to upload product image</strong>
+
+                        <p>PNG, JPG or WEBP</p>
+
+                        <small>Recommended: square product image</small>
+
+                    </div>
+
+                    <div
+                        class="product-image-preview"
+                        id="productImagePreview"
+                        hidden>
+
+                        <img
+                            id="previewImage"
+                            src=""
+                            alt="Product image preview"
+                        >
+
+                        <span>Click to change image</span>
+
+                    </div>
+
+                </div>
+
+                <p class="product-upload-note">
+                    {% raw %}For editing, leave this empty to keep the existing image.{% endraw %}
+                </p>
+
+            </div>
+
+
+            <!-- Description -->
+            <div class="product-form-group">
+
+                <label for="productDescription">Description</label>
+
+                <textarea
+                    id="productDescription"
+                    name="description"
+                    rows="3"
+                    placeholder="Enter product description"
+                ></textarea>
+
+            </div>
+
+
+            <!-- Form Actions -->
+            <div class="product-modal-actions">
+
+                <button
+                    type="button"
+                    class="product-cancel-btn"
+                    onclick="closeProductModal()">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="product-save-btn">
+                    Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+// Product Search
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("productSearch");
+    const rows = document.querySelectorAll(".product-row");
+    const noResults = document.getElementById("noProductResults");
+
+    searchInput.addEventListener("input", function () {
+
+        const keyword = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const matches = row.textContent.toLowerCase().includes(keyword);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        noResults.hidden = visibleCount !== 0;
+
+    });
+
+});
+
+// Edit Product Button
+document.querySelectorAll(".product-action-btn.edit").forEach(function (button) {
+
+    button.addEventListener("click", function () {
+
+        const product = JSON.parse(this.dataset.product);
+
+        openProductModal("edit", product);
+
+    });
+
+});
+
+// Open Add / Edit Modal
+function openProductModal(mode, product = null) {
+
+    const modal = document.getElementById("productModal");
+    const form = document.getElementById("productForm");
+
+    const imageInput = document.getElementById("productImage");
+    const preview = document.getElementById("productImagePreview");
+    const previewImage = document.getElementById("previewImage");
+    const uploadContent = document.getElementById("uploadContent");
+
+    form.reset();
+
+    imageInput.value = "";
+    preview.hidden = true;
+    uploadContent.hidden = false;
+    previewImage.src = "";
+
+    if (mode === "edit" && product) {
+
+        document.getElementById("productModalTitle").textContent = "Edit Product";
+
+        document.getElementById("productAction").value = "update";
+        document.getElementById("productId").value = product.id;
+
+        document.getElementById("productName").value = product.product_name;
+        document.getElementById("productCategory").value = product.category;
+        document.getElementById("productPrice").value = product.price;
+        document.getElementById("productDescription").value = product.description;
+
+        document.getElementById("existingImage").value = product.image_url;
+
+        if (product.image_url) {
+
+            previewImage.src = "{{ url_for('static', filename='') }}" +
+                product.image_url.replace(/^\/+/, "");
+
+            preview.hidden = false;
+            uploadContent.hidden = true;
+
+        }
+
+    } else {
+
+        document.getElementById("productModalTitle").textContent = "Add Product";
+
+        document.getElementById("productAction").value = "create";
+        document.getElementById("productId").value = "";
+        document.getElementById("existingImage").value = "";
+
+    }
+
+    modal.classList.add("show");
+    document.body.style.overflow = "hidden";
+
+}
+
+
+// Close Modal
+function closeProductModal() {
+
+    document.getElementById("productModal").classList.remove("show");
+    document.body.style.overflow = "";
+
+}
+
+
+// Image Upload Preview
+const productImageInput = document.getElementById("productImage");
+
+productImageInput.addEventListener("change", function () {
+
+    const file = this.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        alert("Please select a JPG, PNG or WEBP image.");
+
+        this.value = "";
+        return;
+
+    }
+
+    const previewImage = document.getElementById("previewImage");
+    const preview = document.getElementById("productImagePreview");
+    const uploadContent = document.getElementById("uploadContent");
+
+    previewImage.src = URL.createObjectURL(file);
+
+    preview.hidden = false;
+    uploadContent.hidden = true;
+
+});
+
+
+// Click Upload Area to Select Image
+document.getElementById("productUploadArea").addEventListener("click", function () {
+
+    productImageInput.click();
+
+});
+
+
+// Prevent clicking the upload area twice through the input
+productImageInput.addEventListener("click", function (event) {
+    event.stopPropagation();
+});
+
+
+// Click Outside Modal to Close
+document.getElementById("productModal").addEventListener("click", function (event) {
+
+    if (event.target === this) {
+        closeProductModal();
+    }
+
+});
+
+
+// Escape Key to Close
+document.addEventListener("keydown", function (event) {
+
+    if (event.key === "Escape") {
+        closeProductModal();
+    }
+
+});
+
+</script>
+
+{% endblock %}

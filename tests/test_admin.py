@@ -351,3 +351,189 @@ def test_admin_cannot_create_refund_with_invalid_amount(
     """, (return_request_id,)).fetchone()
 
     assert refund is None
+
+
+def create_test_product(database, product_name="Test Product", is_active=1):
+    """Create a product for admin product management tests."""
+
+    cursor = database.execute("""
+        INSERT INTO products (
+            product_name,
+            category,
+            description,
+            price,
+            image_url,
+            is_active
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        product_name,
+        "Day Use",
+        "Test product description.",
+        35.00,
+        "",
+        is_active
+    ))
+
+    database.commit()
+    return cursor.lastrowid
+
+
+def test_admin_can_access_product_page(client, admin):
+    response = client.get("/admin/product")
+
+    assert response.status_code == 200
+
+
+def test_customer_cannot_access_admin_product_page(client, customer):
+    response = client.get("/admin/product")
+
+    assert response.status_code in (302, 403)
+
+
+def test_unauthenticated_user_cannot_access_admin_product_page(client):
+    response = client.get("/admin/product")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_admin_can_add_product(client, admin, database):
+    response = client.post(
+        "/admin/product",
+        data={
+            "action": "create",
+            "product_name": "New Test Product",
+            "category": "Day Use",
+            "description": "A newly added test product.",
+            "price": "45.00",
+            "image_url": ""
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+
+    product = database.execute("""
+        SELECT * FROM products
+        WHERE product_name = ?
+    """, ("New Test Product",)).fetchone()
+
+    assert product is not None
+    assert product["price"] == 45.00
+    assert product["is_active"] == 1
+
+
+def test_admin_cannot_add_product_with_invalid_price(
+    client, admin, database
+):
+    response = client.post(
+        "/admin/product",
+        data={
+            "action": "create",
+            "product_name": "Invalid Product",
+            "category": "Day Use",
+            "description": "Invalid price test.",
+            "price": "0",
+            "image_url": ""
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+
+    product = database.execute("""
+        SELECT * FROM products
+        WHERE product_name = ?
+    """, ("Invalid Product",)).fetchone()
+
+    assert product is None
+
+
+def test_admin_can_edit_product(client, admin, database):
+    product_id = create_test_product(database)
+
+    response = client.post(
+        "/admin/product",
+        data={
+            "action": "update",
+            "product_id": str(product_id),
+            "product_name": "Updated Test Product",
+            "category": "Overnight",
+            "description": "Updated product description.",
+            "price": "55.00",
+            "image_url": ""
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+
+    product = database.execute("""
+        SELECT * FROM products WHERE id = ?
+    """, (product_id,)).fetchone()
+
+    assert product["product_name"] == "Updated Test Product"
+    assert product["category"] == "Overnight"
+    assert product["price"] == 55.00
+
+
+def test_admin_can_deactivate_product(client, admin, database):
+    product_id = create_test_product(database)
+
+    response = client.post(
+        "/admin/product",
+        data={
+            "action": "toggle",
+            "product_id": str(product_id)
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+
+    product = database.execute("""
+        SELECT is_active FROM products WHERE id = ?
+    """, (product_id,)).fetchone()
+
+    assert product["is_active"] == 0
+
+
+def test_admin_can_reactivate_product(client, admin, database):
+    product_id = create_test_product(
+        database,
+        product_name="Inactive Test Product",
+        is_active=0
+    )
+
+    response = client.post(
+        "/admin/product",
+        data={
+            "action": "toggle",
+            "product_id": str(product_id)
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+
+    product = database.execute("""
+        SELECT is_active FROM products WHERE id = ?
+    """, (product_id,)).fetchone()
+
+    assert product["is_active"] == 1
+
+
+def test_inactive_product_is_not_shown_to_customer(
+    client, customer, database
+):
+    create_test_product(
+        database,
+        product_name="Inactive Catalogue Product",
+        is_active=0
+    )
+
+    response = client.get("/customer/product")
+
+    assert response.status_code == 200
+    assert b"Inactive Catalogue Product" not in response.data

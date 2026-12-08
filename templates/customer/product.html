@@ -154,48 +154,24 @@
                     <!-- Product Image -->
                     <div class="product-image">
 
-                        {% if product['product_name'] == 'Day Use' %}
-                            {% set image_file = 'images/day-use.jpg' %}
+                        {% if product['image_url'] %}
 
-                        {% elif product['product_name'] == 'Heavy Day' %}
-                            {% set image_file = 'images/heavy-day.jpg' %}
+                            <img
+                                src="{{ url_for('static', filename=product['image_url'].lstrip('/')) }}"
+                                alt="{{ product['product_name'] }}"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
 
-                        {% elif product['product_name'] == 'Overnight' %}
-                            {% set image_file = 'images/overnight.jpg' %}
-
-                        {% elif product['product_name'] == 'Panty Liners' %}
-                            {% set image_file = 'images/panty-liners.jpg' %}
-
-                        {% elif product['product_name'] == 'Day Use Bundle' %}
-                            {% set image_file = 'images/day-bundle.jpg' %}
-
-                        {% elif product['product_name'] == 'Overnight Bundle' %}
-                            {% set image_file = 'images/overnight-bundle.jpg' %}
-
-                        {% else %}
-                            {% set image_file = '' %}
-
-                        {% endif %}
-
-
-                        {% if image_file %}
-
-                        <img
-                            src="{{ url_for('static', filename=image_file) }}"
-                            alt="{{ product['product_name'] }}"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                        >
-
-                        <div class="product-placeholder"
-                             style="display:none;">
-                            <i data-lucide="flower-2"></i>
-                        </div>
+                            <div class="product-placeholder"
+                                 style="display:none;">
+                                <i data-lucide="flower-2"></i>
+                            </div>
 
                         {% else %}
 
-                        <div class="product-placeholder">
-                            <i data-lucide="flower-2"></i>
-                        </div>
+                            <div class="product-placeholder">
+                                <i data-lucide="flower-2"></i>
+                            </div>
 
                         {% endif %}
 
