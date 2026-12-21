@@ -146,7 +146,7 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-**Test Results:** 32 tests passed.
+**Test Results:** 41 tests passed.
 
 ## CI/CD Pipeline
 
